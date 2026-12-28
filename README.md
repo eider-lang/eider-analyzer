@@ -195,7 +195,7 @@ EIDER_TOOLCHAIN=../eider-lang sh scripts/build.sh    # an eider-lang checkout
 sh tests/run.sh                                      # build, then the tests
 ```
 
-The toolchain is the one [`eider`](https://github.com/klxdev/eider-lang/blob/main/docs/site/tooling/eider.md)
+The toolchain is the one [`eider`](https://github.com/eider-lang/eider-lang/blob/main/docs/site/tooling/eider.md)
 picks (`scripts/env.sh`): `$EIDER_TOOLCHAIN` (an installed toolchain's directory, or an
 eider-lang checkout for unreleased work), else the installed release for `eider.toml`'s
 `eider = "0.11"` (what `eider toolchain show` prints here). Install `eider` and the latest
@@ -220,7 +220,7 @@ or directly when `eider` is not on the PATH).
 `target/toolchain/compiler`; core and std (including `io.read`, which the server reads stdin
 with) come from the same toolchain, so the compiler and std are always from one toolchain.
 
-json is [eider-json](https://github.com/klxdev/eider-json) 0.8.0, a git dependency.
+json is [eider-json](https://github.com/eider-lang/eider-json) 0.8.0, a git dependency.
 `scripts/build.sh` fetches it offline through eider-pkg's `EIDER_PKG_OVERRIDE` (a local
 directory standing in for the repository; eider-lang's docs/site/tooling/eider-pkg.md):
 `$EIDER_JSON`, else the checkout `../eider-json`, else, when the toolchain is an eider-lang
