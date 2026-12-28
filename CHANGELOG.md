@@ -4,6 +4,10 @@ eider-analyzer's versions. It ships with the Eider toolchain: its MAJOR.MINOR is
 toolchain's (eider-lang's `VERSION`), its PATCH its own; before 1.0 a MINOR may break
 compatibility. The release process is eider-lang's `docs/site/tooling/releases.md`.
 
+## 0.11.1
+
+- eider-json comes from its new address, `github.com/eider-lang` (eider-lang#314).
+
 ## 0.11.0
 
 For Eider 0.11: the version and the `eider` series move to 0.11 with the toolchain.
