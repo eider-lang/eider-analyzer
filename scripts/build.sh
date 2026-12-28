@@ -37,7 +37,10 @@ mkdir -p "$here/target/bin"
 # symbolic link needs a privilege, a junction
 link() {
   case $(uname -s) in
-    MINGW* | MSYS* | CYGWIN*) [ -e "$2" ] || cmd //c mklink //J "$(cygpath -w "$2")" "$(cygpath -w "$1")" > /dev/null ;;
+    MINGW* | MSYS* | CYGWIN*)
+      [ ! "$2" -ef "$1" ] || return 0
+      if [ -L "$2" ]; then cmd //c rmdir "$(cygpath -w "$2")"; else rm -rf "$2"; fi # of another toolchain, or a copy
+      cmd //c mklink //J "$(cygpath -w "$2")" "$(cygpath -w "$1")" > /dev/null ;;
     *) ln -sfn "$1" "$2" ;;
   esac
 }

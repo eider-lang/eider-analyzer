@@ -4,6 +4,10 @@ eider-analyzer's versions. It ships with the Eider toolchain: its MAJOR.MINOR is
 toolchain's (eider-lang's `VERSION`), its PATCH its own; before 1.0 a MINOR may break
 compatibility. The release process is eider-lang's `docs/site/tooling/releases.md`.
 
+## Unreleased
+
+- On Windows, `scripts/build.sh` replaces a link to another toolchain, or a copy of one.
+
 ## 0.10.6
 
 For Eider 0.10.8.
