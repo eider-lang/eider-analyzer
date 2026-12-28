@@ -192,7 +192,7 @@ fn one(old: List[u8], new: List[u8], files: List[List[u8]], inout tx: Texts, ino
         match text_of(inout tx, old) {
             Some(text) => {
                 for imp in analysis.imports_in(text) {
-                    let relative = bytes.find_byte(imp.path, 46, 0).is_some() || (imp.path.len() > 0 && imp.path[0] == 47)
+                    let relative = bytes.find_byte(imp.path, 46, 0).is_some() || fs.is_absolute(imp.path)
                     if imp.form == m.IM_QUOTED && relative { return refuse(old, "the file has a quoted import, which is relative to its directory") }
                     let segs = bytes.split(imp.path, 47)
                     if !in_pkg && imp.form == m.IM_DOTTED && segs.len() > 0 && !is_toolchain(segs[0]) { return refuse(old, "the file is in no package, so its imports are relative to its directory") }

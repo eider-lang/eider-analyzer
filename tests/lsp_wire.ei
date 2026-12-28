@@ -56,9 +56,15 @@ fn read_or_die(path: List[u8]) -> List[u8] uses io, fs {
     }
 }
 
+/// `root` as it follows `file://`: a Windows drive has a `/` in front (`/C:/a`).
+fn slashed(root: List[u8]) -> List[u8] {
+    if root.len() > 1 && root[1] == 58 { return bytes.concat(sys.lit("/"), root) }
+    root
+}
+
 fn uri(root: List[u8], p: List[u8]) -> List[u8] {
     let mut u = sys.lit("file://")
-    bytes.append(inout u, root)
+    bytes.append(inout u, slashed(root))
     u.push(47)
     bytes.append(inout u, p)
     u
@@ -141,7 +147,7 @@ fn frame(root: List[u8]) uses io, fs {
             bytes.append(inout out, rpc.frame(b))
             continue
         }
-        bytes.append(inout out, rpc.frame(subst(l, var_root, root)))
+        bytes.append(inout out, rpc.frame(subst(l, var_root, slashed(root))))
     }
     io.out(out)
 }

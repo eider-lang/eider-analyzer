@@ -17,9 +17,16 @@ lang=$toolchain
 T=$root/target/tests
 mkdir -p "$T"
 fail=0
+# Windows: the server says C:/..., the shell /c/...
+native() { cat; }
+case $(uname -s) in
+  MINGW* | MSYS* | CYGWIN*)
+    drive=$(cygpath -m "$root" | cut -c1)
+    native() { sed "s|$drive:/|/$(echo "$drive" | tr A-Z a-z)/|g"; } ;;
+esac
 for f in tests/lexical/*.ei; do
   name=$(basename "$f" .ei)
-  EIDER_ROOT=$lang "$server" --dump-lexical "$f" 2>&1 | sed -e "s|$root/|\${ROOT}/|g" -e "s|$lang/|\${EIDER_LANG}/|g" > "$T/lexical_$name.got"
+  EIDER_ROOT=$lang "$server" --dump-lexical "$f" 2>&1 | native | sed -e "s|$root/|\${ROOT}/|g" -e "s|$lang/|\${EIDER_LANG}/|g" > "$T/lexical_$name.got"
   [ -n "$BLESS" ] && cp "$T/lexical_$name.got" "tests/lexical/$name.out"
   if cmp -s "$T/lexical_$name.got" "tests/lexical/$name.out"; then
     echo "ok   lexical $name ($(grep -c '^sym' "$T/lexical_$name.got") symbols)"

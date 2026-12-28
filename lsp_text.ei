@@ -210,6 +210,11 @@ pub fn uri_to_path(uri: List[u8]) -> List[u8] {
             i += 1
         }
     }
+    // Windows: `/c:/a` is `C:/a` (an editor may write the drive in either case, the system names it so)
+    if sys.OS == "windows" && out.len() >= 3 && out[0] == 47 && out[2] == 58 {
+        out = bytes.slice(out, 1, out.len())
+        if out[0] >= 97 && out[0] <= 122 { out[0] = out[0] - 32 }
+    }
     out
 }
 
@@ -222,6 +227,7 @@ fn hex_digit(n: u8) -> u8 {
 /// percent-encoded, as VS Code and Neovim spell them).
 pub fn path_to_uri(path: List[u8]) -> List[u8] {
     let mut out = sys.lit("file://")
+    if sys.OS == "windows" && path.len() > 1 && path[1] == 58 { out.push(47) }
     for c in path {
         if bytes.is_ident(c) || c == 47 || c == 45 || c == 46 || c == 126 {
             out.push(c)

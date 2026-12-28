@@ -59,7 +59,8 @@ EOF
 start=$(date +%s%N)
 "$server" --sync --verbose < "$T/perf.in" > "$T/perf.raw" 2> "$T/perf.err"
 end=$(date +%s%N)
-"$wire" deframe "$src" < "$T/perf.raw" > "$T/perf.got"
+# (a Windows URI, file:///C%3A/..., as the others are written)
+"$wire" deframe "$src" < "$T/perf.raw" | sed -e "s|file:///\([A-Z]\)%3A/|file://\1:/|g" -e "s|file://$(cygpath -m "$src" 2>/dev/null || echo "$src")/|file://\${ROOT}/|g" > "$T/perf.got"
 total=$(( (end - start) / 1000000 ))
 responses=$(grep -c '"id":[0-9]*,"result"' "$T/perf.got")
 echo "perf: compiler/check.ei ($lines lines) and compiler/main.ei, $(wc -c < "$T/perf.in") bytes of input, wall time ${total} ms:"

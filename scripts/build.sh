@@ -33,9 +33,17 @@ case ",$EIDER_PKG_OVERRIDE," in
 esac
 export EIDER_PKG_OVERRIDE
 mkdir -p "$here/target/bin"
-ln -sfn "$toolchain" "$here/target/toolchain"
-ln -sfn "$toolchain/core" "$here/target/core"
-ln -sfn "$toolchain/std" "$here/target/std"
+# link <directory> <name>: a symbolic link; on Windows, where Git's ln copies the directory and a
+# symbolic link needs a privilege, a junction
+link() {
+  case $(uname -s) in
+    MINGW* | MSYS* | CYGWIN*) [ -e "$2" ] || cmd //c mklink //J "$(cygpath -w "$2")" "$(cygpath -w "$1")" > /dev/null ;;
+    *) ln -sfn "$1" "$2" ;;
+  esac
+}
+link "$toolchain" "$here/target/toolchain"
+link "$toolchain/core" "$here/target/core"
+link "$toolchain/std" "$here/target/std"
 eider_pkg -C "$here" fetch > /dev/null
 ei build "$here/lsp_main.ei" -o "$here/target/bin/eider-analyzer"
 echo "built $here/target/bin/eider-analyzer (Eider $theirs at $toolchain; $chosen)"

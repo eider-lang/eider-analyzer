@@ -267,11 +267,14 @@ fn text_of(path: List[u8], overlay_paths: List[List[u8]], overlay_texts: List[Li
 
 /// `/a/./b/../c` -> `/a/c` (lexically; the compiler joins import paths without resolving).
 pub fn norm(path: List[u8]) -> List[u8] {
-    let abs = path.len() > 0 && path[0] == 47
+    let abs = fs.is_absolute(path)
+    // (a Windows drive is the first part, and `..` does not go above it)
+    let slash = abs && path[0] == 47
+    let top: usize = if abs && !slash { 1 } else { 0 }
     let mut parts: List[List[u8]] = List.new()
     for p in bytes.split(path, 47) {
         if p.len() == 0 || bytes.eq(p, sys.lit(".")) { continue }
-        if bytes.eq(p, sys.lit("..")) && parts.len() > 0 && !bytes.eq(parts[parts.len() - 1], sys.lit("..")) {
+        if bytes.eq(p, sys.lit("..")) && parts.len() > top && !bytes.eq(parts[parts.len() - 1], sys.lit("..")) {
             parts.pop()
             continue
         }
@@ -279,7 +282,7 @@ pub fn norm(path: List[u8]) -> List[u8] {
         parts.push(p)
     }
     let mut out: List[u8] = List.new()
-    if abs { out.push(47) }
+    if slash { out.push(47) }
     bytes.append(inout out, bytes.join(parts, sys.lit("/")))
     out
 }
@@ -321,7 +324,7 @@ pub fn package_of(file: List[u8]) -> Pkg uses fs {
 fn is_toolchain(head: List[u8]) -> bool { bytes.eq(head, sys.lit("std")) || bytes.eq(head, sys.lit("core")) }
 
 fn join(a: List[u8], b: List[u8]) -> List[u8] {
-    if b.len() > 0 && b[0] == 47 { return b }
+    if fs.is_absolute(b) { return b }
     let mut out = a.copy()
     if out.len() == 0 || out[out.len() - 1] != 47 { out.push(47) }
     bytes.append(inout out, b)
@@ -588,7 +591,7 @@ pub fn import_file(from: List[u8], imp: m.Import) -> List[u8] uses io, fs {
     let pk = package_of(from)
     if imp.form != m.IM_QUOTED || package_import(imp.path) { return dotted_file(pk, from, imp.path) }
     let mut p = imp.path.copy()
-    if !(p.len() > 0 && p[0] == 47) { p = join(dir_of(from), p) }
+    if !fs.is_absolute(p) { p = join(dir_of(from), p) }
     if !has_ext(p) { bytes.append(inout p, sys.lit(".ei")) }
     norm(p)
 }
@@ -652,7 +655,7 @@ fn file_of(id: u32, src: List[u8], lx: lex.Lexed) -> standin.File {
 
 /// A package import (`"json"`, `"std/fs"`): no `.` and not absolute (docs/compiler.md, "C8.3").
 fn package_import(path: List[u8]) -> bool {
-    !(path.len() > 0 && path[0] == 47) && bytes.find(path, sys.lit("."), 0).is_none()
+    !fs.is_absolute(path) && bytes.find(path, sys.lit("."), 0).is_none()
 }
 
 /// Whether the last path component has an extension.
@@ -682,7 +685,7 @@ fn import_target(pk: Pkg, path: List[u8], d: standin.ImpDecl) -> List[u8] uses i
     if d.form == m.IM_NAMESPACE { return List.new() }
     if d.form != m.IM_QUOTED || package_import(d.path) { return dotted_file(pk, path, d.path) }
     let mut p = d.path.copy()
-    if !(p.len() > 0 && p[0] == 47) { p = join(dir_of(path), p) }
+    if !fs.is_absolute(p) { p = join(dir_of(path), p) }
     if !has_ext(p) { bytes.append(inout p, sys.lit(".ei")) }
     norm(p)
 }

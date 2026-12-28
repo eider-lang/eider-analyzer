@@ -32,6 +32,14 @@ wire=$root/target/bin/lsp-wire
 T=$root/target/tests
 mkdir -p "$T"
 fail=0
+# Windows: what comes back (C:/...) is brought to the shell's /c/... before it is compared
+native() { cat; }
+case $(uname -s) in
+  MINGW* | MSYS* | CYGWIN*)
+    drive=$(cygpath -m "$root" | cut -c1)
+    low=$(echo "$drive" | tr A-Z a-z)
+    native() { sed -e 's|file:///${ROOT}|file://${ROOT}|g' -e "s|file:///$drive%3A/|file:///$low/|g" -e "s|$drive:/|/$low/|g"; } ;;
+esac
 for s in tests/sessions/*.jsonl; do
   name=$(basename "$s" .jsonl)
   want_exit=$(sed -n 's/^# exit \([0-9]*\)$/\1/p' "$s")
@@ -42,8 +50,8 @@ for s in tests/sessions/*.jsonl; do
   # the toolchain's files (std, core) as ${EIDER_LANG}: the checkout, or target/ when the
   # server finds the toolchain above its own directory (EIDER_ROOT unset); then what is left
   # of this repository's path (the package root of a fixture outside every package) as ${REPO}
-  "$wire" deframe "$root/tests" < "$T/$name.raw" | sed -e "s|$toolchain/|\${EIDER_LANG}/|g" -e "s|$root/target/|\${EIDER_LANG}/|g" -e "s|$root|\${REPO}|g" > "$T/$name.got"
-  sed "s|$root/tests|\${ROOT}|g" "$T/$name.stderr" > "$T/$name.errgot"
+  "$wire" deframe "$root/tests" < "$T/$name.raw" | native | sed -e "s|$root/tests|\${ROOT}|g" -e "s|$toolchain/|\${EIDER_LANG}/|g" -e "s|$root/target/|\${EIDER_LANG}/|g" -e "s|$root|\${REPO}|g" > "$T/$name.got"
+  native < "$T/$name.stderr" | sed "s|$root/tests|\${ROOT}|g" > "$T/$name.errgot"
   if [ -n "$BLESS" ]; then
     cp "$T/$name.got" "tests/sessions/$name.out"
     [ -f "tests/sessions/$name.err" ] && cp "$T/$name.errgot" "tests/sessions/$name.err"
