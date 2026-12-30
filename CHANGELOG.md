@@ -9,6 +9,7 @@ compatibility. The release process is eider-lang's `docs/site/tooling/releases.m
 - Editors draw what the compiler reports as unused faded, and deprecated names struck through: diagnostics carry the LSP `tags`
   `Unnecessary` and `Deprecated`.
 - For Eider 0.12: the unused code lints and `@[deprecated]` of its compiler are shown as you type.
+- The Claude Code plugin works on any machine: it starts `eider-analyzer` from your PATH; its command was a path of one computer.
 
 ## 0.11.1
 

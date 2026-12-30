@@ -14,11 +14,8 @@
       "strict": false,
       "lspServers": {
         "eider-analyzer": {
-          "command": "/var/home/klxdev/workplace/eider-analyzer/target/bin/eider-analyzer",
+          "command": "eider-analyzer",
           "args": [],
-          "env": {
-            "EIDER_ROOT": "/var/home/klxdev/workplace/eider-lang"
-          },
           "extensionToLanguage": {
             ".ei": "eider"
           }

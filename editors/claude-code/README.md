@@ -4,11 +4,11 @@ Gives Claude Code code intelligence for Eider (`.ei`) files through eider-analyz
 diagnostics after edits, go to definition, references, hover.
 
 ```sh
-sh scripts/build.sh                                   # builds target/bin/eider-analyzer
-claude plugin marketplace add /path/to/eider-analyzer # this repo is the marketplace "eider"
+sh scripts/build.sh                                               # builds target/bin/eider-analyzer
+ln -s "$PWD/target/bin/eider-analyzer" ~/.local/bin/              # or any other directory on your PATH
+claude plugin marketplace add eider-lang/eider-analyzer           # this repository is the marketplace "eider"
 claude plugin install eider-lsp@eider
 ```
 
-The server is declared in `.claude-plugin/marketplace.json` (`lspServers`). Its command is
-an absolute path to the built binary and `EIDER_ROOT` points at the eider-lang checkout;
-adjust both for another machine. Restart Claude Code after installing.
+Claude Code starts `eider-analyzer` from your PATH. The link must point into `target/bin`, where the build puts the toolchain's
+sources beside the server. Restart Claude Code after installing.
