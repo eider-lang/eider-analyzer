@@ -96,15 +96,15 @@ fn main() uses io {
     let mut taken: Option[i32] = Some(4)
     let old = taken.take().unwrap_or(0)
     // C8.30: guards, ranges and field patterns: `q` a binding, `w` a binding, none from the rest
-    let classed = match total {
+    let _classed = match total {
         0..=9 => 1
         q if q > 100 => q
         _ => 0
     }
     // C8.28: a literal's names are tokens of their own, its text a string
-    let shown = "{total:>4} {words} {{x}}"
-    let raw = r#"say "hi""#
-    let text = r"""
+    let _shown = "{total:>4} {words} {{x}}"
+    let _raw = r#"say "hi""#
+    let _text = r"""
         a {b}
         """
     print(total + a + bits(3) as i32 + old + r.get() + words.len() as i32 + s.len() as i32)
@@ -125,19 +125,19 @@ impl Source for Ones {
     fn pull(self) -> Option[Self.Item] { Some(self.n) }
 }
 
-fn pulled[S: Source](s: S) -> Option[S.Item] { s.pull() }
+pub fn pulled[S: Source](s: S) -> Option[S.Item] { s.pull() }
 
 // eider-lang #43: floating point. Literals (a fraction, an exponent, a suffix), IEEE operators,
 // `as` conversions and `{x:.2}` give no diagnostics, and the lexical stand-in reads a float
 // literal as one token.
-fn mean(a: f64, b: f64) -> f64 { (a + b) * 0.5 }
+pub fn mean(a: f64, b: f64) -> f64 { (a + b) * 0.5 }
 
-fn scaled(x: f32) -> f32 { x * 2.5f32 + 1e-3f32 }
+pub fn scaled(x: f32) -> f32 { x * 2.5f32 + 1e-3f32 }
 
-fn trunc(x: f64) -> i32 { (x * 1e3) as i32 }
+pub fn trunc(x: f64) -> i32 { (x * 1e3) as i32 }
 
 // C8.46: capability polymorphism (`uses E`, the capabilities of fn types) and C8.47: `dyn Trait`
-fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E { f() }
+pub fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E { f() }
 
 trait Shape {
     fn area(self) -> i64
@@ -151,4 +151,4 @@ impl Ones {
     const TOP: i32 = i32.MAX
 }
 
-fn first() -> i32 { Ones.FIRST.n + Ones.TOP }
+pub fn first() -> i32 { Ones.FIRST.n + Ones.TOP }
