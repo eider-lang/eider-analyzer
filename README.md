@@ -19,13 +19,13 @@
 
 ## Get started
 
-You need [Eider](https://github.com/eider-lang/eider-lang#get-started) 0.11 and clang 17 or newer.
+You need [Eider](https://github.com/eider-lang/eider-lang#get-started) 0.12 and clang 17 or newer.
 
 ```sh
 git clone https://github.com/eider-lang/eider-analyzer.git
 cd eider-analyzer
 sh scripts/build.sh
-target/bin/eider-analyzer --version    # eider-analyzer 0.11.1 (eider 0.11.3)
+target/bin/eider-analyzer --version    # eider-analyzer 0.12.0 (eider 0.12.0)
 ```
 
 The server reads the toolchain's `core/` and `std/` while it runs. The build links them beside the binary, so leave it in `target/bin`,

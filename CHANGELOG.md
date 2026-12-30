@@ -4,7 +4,7 @@ eider-analyzer's versions. It ships with the Eider toolchain: its MAJOR.MINOR is
 toolchain's (eider-lang's `VERSION`), its PATCH its own; before 1.0 a MINOR may break
 compatibility. The release process is eider-lang's `docs/site/tooling/releases.md`.
 
-## Unreleased
+## 0.12.0
 
 - Editors draw what the compiler reports as unused faded, and deprecated names struck through: diagnostics carry the LSP `tags`
   `Unnecessary` and `Deprecated`.
