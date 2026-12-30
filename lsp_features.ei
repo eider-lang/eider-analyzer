@@ -1322,6 +1322,11 @@ pub fn diag_json(inout o: List[u8], r: Res, d: m.Diag) {
     rpc.key(inout o, "range")
     diag_range(inout o, r, d.file, d.line, d.col)
     rpc.kv_num(inout o, "severity", d.sev as u64)
+    // how an editor draws it: 1 faded (nothing uses it), 2 struck through (deprecated)
+    if bytes.starts_with(d.code, sys.lit("unused_")) || bytes.eq(d.code, sys.lit("E0823")) || bytes.eq(d.code, sys.lit("deprecated")) {
+        rpc.key(inout o, "tags")
+        bytes.append(inout o, sys.lit(if bytes.starts_with(d.code, sys.lit("unused_")) { "[1]" } else { "[2]" }))
+    }
     rpc.kv_str(inout o, "code", d.code)
     rpc.kv_str(inout o, "source", sys.lit("eider"))
     let mut msg = d.msg.copy()
