@@ -106,12 +106,12 @@ sym 102 local size 0:86:9-86:13 0:86:9-86:13 in 80 | let size: Size
 sym 103 local o 0:87:9-87:10 0:87:9-87:10 in 80 | let o
 sym 104 local taken 0:96:13-96:18 0:96:13-96:18 in 80 | let mut taken: Option[i32]
 sym 105 local old 0:97:9-97:12 0:97:9-97:12 in 80 | let old
-sym 106 local classed 0:99:9-99:16 0:99:9-99:16 in 80 | let classed
+sym 106 local _classed 0:99:9-99:17 0:99:9-99:17 in 80 | let _classed
 sym 107 local q 0:101:9-101:10 0:101:9-101:10 in 80 | q
 sym 108 local q 0:101:14-101:15 0:101:14-101:15 in 80 | q
-sym 109 local shown 0:105:9-105:14 0:105:9-105:14 in 80 | let shown
-sym 110 local raw 0:106:9-106:12 0:106:9-106:12 in 80 | let raw
-sym 111 local text 0:107:9-107:13 0:107:9-107:13 in 80 | let text
+sym 109 local _shown 0:105:9-105:15 0:105:9-105:15 in 80 | let _shown
+sym 110 local _raw 0:106:9-106:13 0:106:9-106:13 in 80 | let _raw
+sym 111 local _text 0:107:9-107:14 0:107:9-107:14 in 80 | let _text
 sym 112 trait Source 0:116:7-116:13 0:116:1-119:2 in - | trait Source
 sym 113 type Item 0:117:10-117:14 0:117:5-117:14 in 112 | type Item
 sym 114 method pull 0:118:8-118:12 0:118:5-118:39 in 112 | fn pull(self) -> Option[Self.Item]
@@ -120,18 +120,18 @@ sym 116 type Ones 0:121:6-121:10 0:121:1-121:23 in - | type Ones = { n: i32 }
 sym 117 field n 0:121:15-121:16 0:121:15-121:21 in 116 | n: i32
 sym 118 method pull 0:125:8-125:12 0:125:5-125:56 in 116 | fn pull(self) -> Option[Self.Item]
 sym 119 parameter self 0:125:13-125:17 0:125:13-125:17 in 118 | self
-sym 120 function pulled 0:128:4-128:10 0:128:1-128:58 in - | fn pulled[S: Source](s: S) -> Option[S.Item]
-sym 121 parameter s 0:128:22-128:23 0:128:22-128:23 in 120 | s: S
-sym 122 function mean 0:133:4-133:8 0:133:1-133:49 in - | fn mean(a: f64, b: f64) -> f64
-sym 123 parameter a 0:133:9-133:10 0:133:9-133:10 in 122 | a: f64
-sym 124 parameter b 0:133:17-133:18 0:133:17-133:18 in 122 | b: f64
-sym 125 function scaled 0:135:4-135:10 0:135:1-135:50 in - | fn scaled(x: f32) -> f32
-sym 126 parameter x 0:135:11-135:12 0:135:11-135:12 in 125 | x: f32
-sym 127 function trunc 0:137:4-137:9 0:137:1-137:45 in - | fn trunc(x: f64) -> i32
-sym 128 parameter x 0:137:10-137:11 0:137:10-137:11 in 127 | x: f64
-sym 129 function each 0:140:4-140:8 0:140:1-140:72 in - | fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E
-sym 130 parameter f 0:140:17-140:18 0:140:17-140:18 in 129 | f: fn() uses E
-sym 131 parameter g 0:140:33-140:34 0:140:33-140:34 in 129 | g: fn() uses io + clock
+sym 120 function pulled 0:128:8-128:14 0:128:1-128:62 in - | pub fn pulled[S: Source](s: S) -> Option[S.Item]
+sym 121 parameter s 0:128:26-128:27 0:128:26-128:27 in 120 | s: S
+sym 122 function mean 0:133:8-133:12 0:133:1-133:53 in - | pub fn mean(a: f64, b: f64) -> f64
+sym 123 parameter a 0:133:13-133:14 0:133:13-133:14 in 122 | a: f64
+sym 124 parameter b 0:133:21-133:22 0:133:21-133:22 in 122 | b: f64
+sym 125 function scaled 0:135:8-135:14 0:135:1-135:54 in - | pub fn scaled(x: f32) -> f32
+sym 126 parameter x 0:135:15-135:16 0:135:15-135:16 in 125 | x: f32
+sym 127 function trunc 0:137:8-137:13 0:137:1-137:49 in - | pub fn trunc(x: f64) -> i32
+sym 128 parameter x 0:137:14-137:15 0:137:14-137:15 in 127 | x: f64
+sym 129 function each 0:140:8-140:12 0:140:1-140:76 in - | pub fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E
+sym 130 parameter f 0:140:21-140:22 0:140:21-140:22 in 129 | f: fn() uses E
+sym 131 parameter g 0:140:37-140:38 0:140:37-140:38 in 129 | g: fn() uses io + clock
 sym 132 trait Shape 0:142:7-142:12 0:142:1-144:2 in - | trait Shape
 sym 133 method area 0:143:8-143:12 0:143:5-143:25 in 132 | fn area(self) -> i64
 sym 134 parameter self 0:143:13-143:17 0:143:13-143:17 in 133 | self
@@ -140,7 +140,7 @@ sym 136 parameter shapes 0:146:10-146:16 0:146:10-146:16 in 135 | shapes: List[d
 sym 137 parameter one 0:146:35-146:38 0:146:35-146:38 in 135 | one: dyn Shape
 sym 138 constant FIRST 0:150:15-150:20 0:150:5-150:45 in 116 | pub const FIRST: Ones = comptime Ones(1)
 sym 139 constant TOP 0:151:11-151:14 0:151:5-151:29 in 116 | const TOP: i32 = i32.MAX
-sym 140 function first 0:154:4-154:9 0:154:1-154:46 in - | fn first() -> i32
+sym 140 function first 0:154:8-154:13 0:154:1-154:50 in - | pub fn first() -> i32
 ref 0:8:32-8:39 -> 54
 ref 0:12:18-12:22 -> 60
 ref 0:13:21-13:25 -> 60
@@ -208,10 +208,10 @@ ref 0:86:27-86:34 -> 63
 ref 0:88:11-88:12 -> 103
 ref 0:92:11-92:14 -> 71
 ref 0:97:15-97:20 -> 104
-ref 0:99:25-99:30 -> 81
+ref 0:99:26-99:31 -> 81
 ref 0:101:25-101:26 -> 108
-ref 0:105:19-105:24 -> 81
-ref 0:105:30-105:35 -> 100
+ref 0:105:20-105:25 -> 81
+ref 0:105:31-105:36 -> 100
 ref 0:110:11-110:16 -> 81
 ref 0:110:19-110:20 -> 88
 ref 0:110:23-110:27 -> 77
@@ -225,13 +225,13 @@ ref 0:123:17-123:21 -> 116
 ref 0:124:10-124:14 -> 113
 ref 0:125:47-125:51 -> 119
 ref 0:125:52-125:53 -> 117
-ref 0:128:14-128:20 -> 112
-ref 0:128:48-128:49 -> 121
-ref 0:133:35-133:36 -> 123
-ref 0:133:39-133:40 -> 124
-ref 0:135:28-135:29 -> 126
-ref 0:137:28-137:29 -> 128
-ref 0:140:67-140:68 -> 130
+ref 0:128:18-128:24 -> 112
+ref 0:128:52-128:53 -> 121
+ref 0:133:39-133:40 -> 123
+ref 0:133:43-133:44 -> 124
+ref 0:135:32-135:33 -> 126
+ref 0:137:32-137:33 -> 128
+ref 0:140:71-140:72 -> 130
 ref 0:146:27-146:32 -> 132
 ref 0:146:44-146:49 -> 132
 ref 0:146:60-146:63 -> 137
@@ -239,11 +239,11 @@ ref 0:146:64-146:68 -> 133
 ref 0:149:6-149:10 -> 116
 ref 0:150:22-150:26 -> 116
 ref 0:150:38-150:42 -> 116
-ref 0:154:21-154:25 -> 116
-ref 0:154:26-154:31 -> 138
-ref 0:154:32-154:33 -> 117
-ref 0:154:36-154:40 -> 116
-ref 0:154:41-154:44 -> 139
+ref 0:154:25-154:29 -> 116
+ref 0:154:30-154:35 -> 138
+ref 0:154:36-154:37 -> 117
+ref 0:154:40-154:44 -> 116
+ref 0:154:45-154:48 -> 139
 type 1:112:22-112:32 i64
 type 1:112:39-112:50 i64
 type 1:112:57-112:67 i64
@@ -278,13 +278,13 @@ type 0:96:13-96:18 Option[i32]
 type 0:118:13-118:17 Self
 type 0:121:15-121:16 i32
 type 0:125:13-125:17 Ones
-type 0:128:22-128:23 S
-type 0:133:9-133:10 f64
-type 0:133:17-133:18 f64
-type 0:135:11-135:12 f32
-type 0:137:10-137:11 f64
-type 0:140:17-140:18 fn() uses E
-type 0:140:33-140:34 fn() uses io + clock
+type 0:128:26-128:27 S
+type 0:133:13-133:14 f64
+type 0:133:21-133:22 f64
+type 0:135:15-135:16 f32
+type 0:137:14-137:15 f64
+type 0:140:21-140:22 fn() uses E
+type 0:140:37-140:38 fn() uses io + clock
 type 0:143:13-143:17 Self
 type 0:146:10-146:16 List[dyn Shape]
 type 0:146:35-146:38 dyn Shape
@@ -318,13 +318,13 @@ type 0:110:77-110:78 String
 type 0:111:11-111:15 Size
 type 0:125:47-125:51 Ones
 type 0:125:52-125:53 i32
-type 0:128:48-128:49 S
-type 0:133:35-133:36 f64
+type 0:128:52-128:53 S
 type 0:133:39-133:40 f64
-type 0:135:28-135:29 f32
-type 0:137:28-137:29 f64
-type 0:140:67-140:68 fn() uses E
+type 0:133:43-133:44 f64
+type 0:135:32-135:33 f32
+type 0:137:32-137:33 f64
+type 0:140:71-140:72 fn() uses E
 type 0:146:60-146:63 dyn Shape
-type 0:154:26-154:31 Ones
-type 0:154:32-154:33 i32
-type 0:154:41-154:44 i32
+type 0:154:30-154:35 Ones
+type 0:154:36-154:37 i32
+type 0:154:45-154:48 i32

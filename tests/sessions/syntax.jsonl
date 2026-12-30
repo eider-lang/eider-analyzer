@@ -28,7 +28,7 @@
 {"jsonrpc":"2.0","id":18,"method":"textDocument/references","params":{"textDocument":{"uri":"file://${ROOT}/fixtures/syntax.ei"},"position":{"line":48,"character":14},"context":{"includeDeclaration":true}}}
 {"jsonrpc":"2.0","id":19,"method":"textDocument/definition","params":{"textDocument":{"uri":"file://${ROOT}/fixtures/syntax.ei"},"position":{"line":66,"character":18}}}
 # completion of the prelude's names and of Ref's methods, typed into the buffer
-{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file://${ROOT}/fixtures/syntax.ei","version":2},"contentChanges":[{"range":{"start":{"line":98,"character":15},"end":{"line":98,"character":15}},"text":"\n    Or\n    De\n    Gr\n    r.\n    Size."}]}}
+{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file://${ROOT}/fixtures/syntax.ei","version":2},"contentChanges":[{"range":{"start":{"line":98,"character":16},"end":{"line":98,"character":16}},"text":"\n    Or\n    De\n    Gr\n    r.\n    Size."}]}}
 {"jsonrpc":"2.0","id":20,"method":"textDocument/completion","params":{"textDocument":{"uri":"file://${ROOT}/fixtures/syntax.ei"},"position":{"line":99,"character":6}}}
 {"jsonrpc":"2.0","id":21,"method":"textDocument/completion","params":{"textDocument":{"uri":"file://${ROOT}/fixtures/syntax.ei"},"position":{"line":100,"character":6}}}
 {"jsonrpc":"2.0","id":22,"method":"textDocument/completion","params":{"textDocument":{"uri":"file://${ROOT}/fixtures/syntax.ei"},"position":{"line":101,"character":6}}}
