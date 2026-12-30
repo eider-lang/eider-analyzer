@@ -1,4 +1,4 @@
-// lsp_edit: the editing features (eider-lang #150 and #208, eider-analyzer #1): rename,
+// lsp_edit: the editing features (eider-lang #150 and #208, eider-lsp #1): rename,
 // signature help, inlay hints, workspace symbols, the run and debug code lenses and the quick
 // fixes that add the missing arms of a match. Like lsp_features, every function takes one analysis (lsp_features.Res) and
 // returns the JSON text of a `result`; they never fail: what cannot be answered is `null` or
@@ -11,11 +11,11 @@
 import core.sys
 import std.bytes
 import json
-import eider_analyzer.lsp_model as m
-import eider_analyzer.lsp_text as t
-import eider_analyzer.lsp_rpc as rpc
-import eider_analyzer.lsp_features as feat
-import eider_analyzer.lsp_index as index
+import eider_lsp.lsp_model as m
+import eider_lsp.lsp_text as t
+import eider_lsp.lsp_rpc as rpc
+import eider_lsp.lsp_features as feat
+import eider_lsp.lsp_index as index
 
 fn lit(s: str) -> List[u8] { sys.lit(s) }
 

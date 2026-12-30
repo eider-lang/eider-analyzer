@@ -7,14 +7,14 @@
   "plugins": [
     {
       "name": "eider-lsp",
-      "description": "Eider language server (eider-analyzer): diagnostics, definition, references, hover for .ei files",
+      "description": "Eider language server (eider-lsp): diagnostics, definition, references, hover for .ei files",
       "version": "0.12.0",
       "source": "./editors/claude-code",
       "category": "development",
       "strict": false,
       "lspServers": {
-        "eider-analyzer": {
-          "command": "eider-analyzer",
+        "eider-lsp": {
+          "command": "eider-lsp",
           "args": [],
           "extensionToLanguage": {
             ".ei": "eider"

@@ -1,11 +1,11 @@
-# eider-analyzer
+# eider-lsp
 
 **A language server for [Eider](https://github.com/eider-lang/eider-lang), for any editor that speaks LSP (3.17, over stdio).**
 
 [Install](#get-started) · [Editors](#editor-setup) · [Everything it answers](docs/reference.md) · [Development](docs/development.md)
 
 > [!WARNING]
-> **Alpha.** It changes with Eider's minor versions: an eider-analyzer works only with a toolchain of the same MAJOR.MINOR. There are no
+> **Alpha.** It changes with Eider's minor versions: an eider-lsp works only with a toolchain of the same MAJOR.MINOR. There are no
 > binaries to download and no VS Code extension yet, so you build it from source and point your editor at it.
 
 - **The compiler's own answers.** The Eider compiler is built in, so diagnostics, positions and types are exactly the compiler's.
@@ -22,10 +22,10 @@
 You need [Eider](https://github.com/eider-lang/eider-lang#get-started) 0.12 and clang 17 or newer.
 
 ```sh
-git clone https://github.com/eider-lang/eider-analyzer.git
-cd eider-analyzer
+git clone https://github.com/eider-lang/eider-lsp.git
+cd eider-lsp
 sh scripts/build.sh
-target/bin/eider-analyzer --version    # eider-analyzer 0.12.0 (eider 0.12.0)
+target/bin/eider-lsp --version    # eider-lsp 0.12.0 (eider 0.12.0)
 ```
 
 The server reads the toolchain's `core/` and `std/` while it runs. The build links them beside the binary, so leave it in `target/bin`,
@@ -37,18 +37,18 @@ or set `EIDER_ROOT` to the toolchain it was built with.
 
 ```lua
 vim.filetype.add({ extension = { ei = "eider" } })
-vim.lsp.config("eider_analyzer", {
-  cmd = { vim.fn.expand("~/eider-analyzer/target/bin/eider-analyzer") },
+vim.lsp.config("eider_lsp", {
+  cmd = { vim.fn.expand("~/eider-lsp/target/bin/eider-lsp") },
   filetypes = { "eider" },
   root_markers = { "eider.toml", ".git" },
 })
-vim.lsp.enable("eider_analyzer")
+vim.lsp.enable("eider_lsp")
 ```
 
 With LazyVim this can sit in any plugin spec file next to its nvim-lspconfig setup: LazyVim configures only the servers in its
 `opts.servers`, and its LSP keymaps and completion capabilities apply to every client.
 
-**Helix:** a `[language-server.eider-analyzer]` with `command` set to the binary and `environment = { EIDER_ROOT = "..." }`.
+**Helix:** a `[language-server.eider-lsp]` with `command` set to the binary and `environment = { EIDER_ROOT = "..." }`.
 
 **VS Code** needs a small extension that starts the binary as a language client.
 
@@ -88,7 +88,7 @@ fn main() uses io {
 ```
 
 ```sh
-target/bin/eider-analyzer --dump demo.ei | grep double
+target/bin/eider-lsp --dump demo.ei | grep double
 ```
 
 ```text

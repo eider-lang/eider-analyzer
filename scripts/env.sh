@@ -1,5 +1,5 @@
 # Sourced by scripts/build.sh and the tests (with `here` set to this repository): the Eider
-# toolchain and the compiler sources the analyzer is built from.
+# toolchain and the compiler sources the server is built from.
 #
 # The toolchain is the one `eider` (eider-lang's docs/site/tooling/eider.md) picks, the first
 # of:
@@ -11,7 +11,7 @@
 #   3. neither: exit 2, saying to install eider (install.sh).
 # Its VERSION must have this repository's MAJOR.MINOR (VERSION; exit 2 otherwise).
 #
-# The analyzer imports the compiler's modules (package eiderc, `import eiderc.ide`), so the
+# The server imports the compiler's modules (package eiderc, `import eiderc.ide`), so the
 # toolchain must have the compiler's sources, compiler/: an eider-lang checkout has them, and
 # the release toolchains do from the release after Eider 0.1.0 (eider-lang's
 # scripts/release.sh). The 0.1.0 toolchain has none: with it, exit 2, saying to set
@@ -46,13 +46,13 @@ elif [ -x "$toolchain/bin/eiderc" ]; then
 else
   die "$toolchain ($chosen) is neither an Eider toolchain (bin/eiderc) nor an eider-lang checkout (scripts/ei)"
 fi
-# eider-analyzer ships with the toolchain: the same MAJOR.MINOR (VERSION here and there;
+# eider-lsp ships with the toolchain: the same MAJOR.MINOR (VERSION here and there;
 # before 1.0 a MINOR may break compatibility), its own PATCH (CHANGELOG.md)
 mine=$(tr -d ' \n' < "$here/VERSION")
 theirs=; [ -f "$toolchain/VERSION" ] && theirs=$(tr -d ' \n' < "$toolchain/VERSION")
-[ -n "$theirs" ] || die "the toolchain at $toolchain has no VERSION (it is older than Eider 0.1.0); eider-analyzer $mine needs Eider ${mine%.*}.x"
-[ "${theirs%.*}" = "${mine%.*}" ] || die "eider-analyzer $mine needs an Eider ${mine%.*}.x toolchain, but $toolchain ($chosen) is Eider $theirs; \`eider toolchain install ${mine%.*}\`, or use the eider-analyzer release made with that toolchain (docs/site/tooling/releases.md in eider-lang)"
-[ -f "$toolchain/compiler/eider.toml" ] || die "the Eider $theirs toolchain at $toolchain ($chosen) has no compiler sources (compiler/), which the analyzer imports; release toolchains have them after Eider 0.1.0: set EIDER_TOOLCHAIN to an eider-lang checkout (of v$theirs, or main)"
+[ -n "$theirs" ] || die "the toolchain at $toolchain has no VERSION (it is older than Eider 0.1.0); eider-lsp $mine needs Eider ${mine%.*}.x"
+[ "${theirs%.*}" = "${mine%.*}" ] || die "eider-lsp $mine needs an Eider ${mine%.*}.x toolchain, but $toolchain ($chosen) is Eider $theirs; \`eider toolchain install ${mine%.*}\`, or use the eider-lsp release made with that toolchain (docs/site/tooling/releases.md in eider-lang)"
+[ -f "$toolchain/compiler/eider.toml" ] || die "the Eider $theirs toolchain at $toolchain ($chosen) has no compiler sources (compiler/), which the server imports; release toolchains have them after Eider 0.1.0: set EIDER_TOOLCHAIN to an eider-lang checkout (of v$theirs, or main)"
 EIDER_TOOLCHAIN=$toolchain
 EIDER_ROOT=$toolchain
 export EIDER_TOOLCHAIN EIDER_ROOT

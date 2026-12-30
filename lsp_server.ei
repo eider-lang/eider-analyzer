@@ -12,15 +12,15 @@ import std.bytes
 import std.fs
 import std.io
 import json
-import eider_analyzer.lsp_model as m
-import eider_analyzer.lsp_text as t
-import eider_analyzer.lsp_rpc as rpc
-import eider_analyzer.lsp_features as feat
-import eider_analyzer.lsp_edit as edit
-import eider_analyzer.lsp_analysis as analysis
-import eider_analyzer.lsp_index as index
-import eider_analyzer.lsp_modules as modules
-import eider_analyzer.lsp_version as ver
+import eider_lsp.lsp_model as m
+import eider_lsp.lsp_text as t
+import eider_lsp.lsp_rpc as rpc
+import eider_lsp.lsp_features as feat
+import eider_lsp.lsp_edit as edit
+import eider_lsp.lsp_analysis as analysis
+import eider_lsp.lsp_index as index
+import eider_lsp.lsp_modules as modules
+import eider_lsp.lsp_version as ver
 
 pub type Doc = { uri: List[u8], path: List[u8], version: i64, text: List[u8], starts: List[u32], dirty: bool, root: List[u8] }
 
@@ -815,7 +815,7 @@ fn capabilities() -> List[u8] {
     bytes.append(inout o, sys.lit("\"semanticTokensProvider\":{{\"legend\":"))
     bytes.append(inout o, feat.legend())
     bytes.append(inout o, sys.lit(",\"full\":true}}"))
-    bytes.append(inout o, sys.lit("}},\"serverInfo\":{{\"name\":\"eider-analyzer\",\"version\":\""))
+    bytes.append(inout o, sys.lit("}},\"serverInfo\":{{\"name\":\"eider-lsp\",\"version\":\""))
     bytes.append(inout o, sys.lit(ver.VERSION))
     bytes.append(inout o, sys.lit("\"}}}}"))
     o

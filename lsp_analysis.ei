@@ -26,9 +26,9 @@ import eiderc.diag
 import eiderc.ide
 import eiderc.fmt
 import eiderc.lint
-import eider_analyzer.lsp_model as m
-import eider_analyzer.lsp_standin as standin
-import eider_analyzer.lsp_text as txt
+import eider_lsp.lsp_model as m
+import eider_lsp.lsp_standin as standin
+import eider_lsp.lsp_text as txt
 
 /// Analyse the program whose entry file is `entry` (an absolute path). `overlay_texts[i]` is
 /// the text to use for `overlay_paths[i]` instead of what is on disk (unsaved buffers).
@@ -187,7 +187,7 @@ fn flat(raw: List[u8]) -> List[u8] {
 }
 
 /// The lexical stand-in's analysis of `entry` alone (what `analyze` falls back to when the
-/// compiler has no symbols), for `eider-analyzer --dump-lexical` and its tests.
+/// compiler has no symbols), for `eider-lsp --dump-lexical` and its tests.
 pub fn analyze_lexical(entry: List[u8]) -> m.Analysis uses io, fs {
     let path = norm(entry)
     let mut a = m.empty()

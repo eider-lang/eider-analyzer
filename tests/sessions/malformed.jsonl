@@ -24,13 +24,13 @@
 # notifications with missing or wrong fields are ignored
 {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///a.ei"}}}
 {"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///never-opened.ei","version":2},"contentChanges":[{"text":"x"}]}}
-{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///tmp/eider-analyzer-test/odd.ei","version":1,"text":"fn main() {}\n"}}}
+{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///tmp/eider-lsp-test/odd.ei","version":1,"text":"fn main() {}\n"}}}
 # positions out of range: negative, huge, past the last line; a change with a reversed range
-{"jsonrpc":"2.0","id":12,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///tmp/eider-analyzer-test/odd.ei"},"position":{"line":-5,"character":-1}}}
-{"jsonrpc":"2.0","id":13,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///tmp/eider-analyzer-test/odd.ei"},"position":{"line":99999999999999999999,"character":1e400}}}
-{"jsonrpc":"2.0","id":14,"method":"textDocument/completion","params":{"textDocument":{"uri":"file:///tmp/eider-analyzer-test/odd.ei"},"position":{"line":50,"character":3}}}
-{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///tmp/eider-analyzer-test/odd.ei","version":2},"contentChanges":[{"range":{"start":{"line":0,"character":9},"end":{"line":0,"character":2}},"text":" uses io"}]}}
-{"jsonrpc":"2.0","id":15,"method":"textDocument/documentSymbol","params":{"textDocument":{"uri":"file:///tmp/eider-analyzer-test/odd.ei"}}}
+{"jsonrpc":"2.0","id":12,"method":"textDocument/hover","params":{"textDocument":{"uri":"file:///tmp/eider-lsp-test/odd.ei"},"position":{"line":-5,"character":-1}}}
+{"jsonrpc":"2.0","id":13,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///tmp/eider-lsp-test/odd.ei"},"position":{"line":99999999999999999999,"character":1e400}}}
+{"jsonrpc":"2.0","id":14,"method":"textDocument/completion","params":{"textDocument":{"uri":"file:///tmp/eider-lsp-test/odd.ei"},"position":{"line":50,"character":3}}}
+{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{"uri":"file:///tmp/eider-lsp-test/odd.ei","version":2},"contentChanges":[{"range":{"start":{"line":0,"character":9},"end":{"line":0,"character":2}},"text":" uses io"}]}}
+{"jsonrpc":"2.0","id":15,"method":"textDocument/documentSymbol","params":{"textDocument":{"uri":"file:///tmp/eider-lsp-test/odd.ei"}}}
 # a response from the client (we never send requests) is ignored
 {"jsonrpc":"2.0","id":77,"result":null}
 # still alive

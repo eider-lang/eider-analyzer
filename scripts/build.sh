@@ -1,11 +1,11 @@
 #!/bin/sh
-# Build target/bin/eider-analyzer.
+# Build target/bin/eider-lsp.
 #
 #   scripts/build.sh            fetch the dependencies (eider-pkg fetch), then build
 #
 # The toolchain is the one scripts/env.sh finds: $EIDER_TOOLCHAIN, else the one `eider`
 # picks for this repository (eider.toml's `eider`), with the compiler's sources (compiler/,
-# the eiderc package the analyzer imports). target/toolchain links it: eider.toml's eiderc
+# the eiderc package the server imports). target/toolchain links it: eider.toml's eiderc
 # path dependency is target/toolchain/compiler. The sources import their dependencies by
 # package name (`import eiderc.ide`, `import json`, `import std.fs`), which the compiler
 # resolves through eider.lock: there is no deps/ link farm. The toolchain's compiler builds
@@ -48,5 +48,5 @@ link "$toolchain" "$here/target/toolchain"
 link "$toolchain/core" "$here/target/core"
 link "$toolchain/std" "$here/target/std"
 eider_pkg -C "$here" fetch > /dev/null
-ei build "$here/lsp_main.ei" -o "$here/target/bin/eider-analyzer"
-echo "built $here/target/bin/eider-analyzer (Eider $theirs at $toolchain; $chosen)"
+ei build "$here/lsp_main.ei" -o "$here/target/bin/eider-lsp"
+echo "built $here/target/bin/eider-lsp (Eider $theirs at $toolchain; $chosen)"

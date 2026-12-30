@@ -6,7 +6,7 @@
 #   BLESS=1 sh tests/run.sh    rewrite the goldens from the current output (review the diff!)
 #   NOBUILD=1 sh tests/run.sh  use the binaries as they are
 #
-# Each session runs `eider-analyzer --sync` (analysis after every change, so the order of
+# Each session runs `eider-lsp --sync` (analysis after every change, so the order of
 # messages doesn't depend on timing) with the framed script on stdin (tests/lsp_wire.ei
 # frames it). stdout is deframed to one message per line and compared with <name>.out;
 # stderr (the server's log) with <name>.err when that file exists; the exit code with the
@@ -27,7 +27,7 @@ here=$root
 if [ -z "$NOBUILD" ] || [ ! -x target/bin/lsp-wire ]; then
   ei build tests/lsp_wire.ei -o target/bin/lsp-wire >/dev/null || { echo "FAIL build lsp-wire"; exit 1; }
 fi
-server=$root/target/bin/eider-analyzer
+server=$root/target/bin/eider-lsp
 wire=$root/target/bin/lsp-wire
 T=$root/target/tests
 mkdir -p "$T"

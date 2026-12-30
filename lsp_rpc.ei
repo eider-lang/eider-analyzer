@@ -221,7 +221,7 @@ pub fn sep(inout o: List[u8]) {
 // ---- log (stderr; stdout is the protocol)
 
 pub fn log(msg: List[u8]) uses io {
-    let mut l = sys.lit("eider-analyzer: ")
+    let mut l = sys.lit("eider-lsp: ")
     bytes.append(inout l, msg)
     io.errln(l)
 }

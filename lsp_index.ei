@@ -18,10 +18,10 @@ import core.sys
 import std.bytes
 import std.fs
 import std.fd
-import eider_analyzer.lsp_model as m
-import eider_analyzer.lsp_text as t
-import eider_analyzer.lsp_features as feat
-import eider_analyzer.lsp_analysis as analysis
+import eider_lsp.lsp_model as m
+import eider_lsp.lsp_text as t
+import eider_lsp.lsp_features as feat
+import eider_lsp.lsp_analysis as analysis
 
 /// A symbol of an indexed file: `kind` is the LSP SymbolKind, (`line`, `col`) the name's
 /// Eider position (to tell it from the same symbol in an analysis), `a`..`b` its LSP range,

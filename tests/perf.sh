@@ -10,7 +10,7 @@
 # make it flaky.
 cd "$(dirname "$0")/.." || exit 1
 root=$(pwd)
-server=$root/target/bin/eider-analyzer
+server=$root/target/bin/eider-lsp
 wire=$root/target/bin/lsp-wire
 T=$root/target/tests
 mkdir -p "$T"
@@ -64,7 +64,7 @@ end=$(date +%s%N)
 total=$(( (end - start) / 1000000 ))
 responses=$(grep -c '"id":[0-9]*,"result"' "$T/perf.got")
 echo "perf: compiler/check.ei ($lines lines) and compiler/main.ei, $(wc -c < "$T/perf.in") bytes of input, wall time ${total} ms:"
-sed 's/^eider-analyzer: /  /' "$T/perf.err" | grep -v "^  opened"
+sed 's/^eider-lsp: /  /' "$T/perf.err" | grep -v "^  opened"
 fail=0
 [ "$responses" = 13 ] || { echo "FAIL perf: $responses of 13 responses"; fail=1; }
 limit=${LIMIT_MS:-90000}

@@ -18,7 +18,7 @@ import std.io
 import std.fs
 import std.env
 import json
-import eider_analyzer.lsp_rpc as rpc
+import eider_lsp.lsp_rpc as rpc
 
 fn subst(s: List[u8], from: List[u8], to: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()

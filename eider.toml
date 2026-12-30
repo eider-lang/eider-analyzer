@@ -1,9 +1,9 @@
 [package]
-name = "eider_analyzer"
+name = "eider_lsp"
 version = "0.12.0"
 eider = "0.12"
 main = "lsp_main.ei"
-description = "eider-analyzer: a language server (LSP 3.17) for Eider, written in Eider"
+description = "eider-lsp: a language server (LSP 3.17) for Eider, written in Eider"
 
 # Grants are what each package's code uses, as the compiler reports it (`eiderc caps`) and
 # checks when it builds (E0204): json uses nothing, so it is granted nothing.

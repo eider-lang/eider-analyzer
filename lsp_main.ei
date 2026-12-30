@@ -1,9 +1,9 @@
-// eider-analyzer: a language server for Eider (LSP 3.17 over stdio), written in Eider.
+// eider-lsp: a language server for Eider (LSP 3.17 over stdio), written in Eider.
 //
-//   eider-analyzer [--sync] [--verbose]   serve LSP on stdin/stdout (logs go to stderr)
-//   eider-analyzer --dump <file.ei>       print the analysis of a file (for debugging)
-//   eider-analyzer --dump-lexical <file.ei>   the same from the lexical stand-in alone
-//   eider-analyzer --version | --help
+//   eider-lsp [--sync] [--verbose]   serve LSP on stdin/stdout (logs go to stderr)
+//   eider-lsp --dump <file.ei>       print the analysis of a file (for debugging)
+//   eider-lsp --dump-lexical <file.ei>   the same from the lexical stand-in alone
+//   eider-lsp --version | --help
 //
 // Two threads: a reader turns stdin into message bodies (lsp_rpc.ei's framing) and sends
 // them over a channel, counting what it has queued; the main thread handles one message at
@@ -24,11 +24,11 @@ import core.version as toolchain
 import std.bytes
 import std.io
 import std.env
-import eider_analyzer.lsp_model as m
-import eider_analyzer.lsp_rpc as rpc
-import eider_analyzer.lsp_server as server
-import eider_analyzer.lsp_analysis as analysis
-import eider_analyzer.lsp_version as ver
+import eider_lsp.lsp_model as m
+import eider_lsp.lsp_rpc as rpc
+import eider_lsp.lsp_server as server
+import eider_lsp.lsp_analysis as analysis
+import eider_lsp.lsp_version as ver
 
 fn is(a: List[u8], s: str) -> bool { bytes.eq(a, sys.lit(s)) }
 
@@ -76,10 +76,10 @@ fn reader(c: Chan[List[u8]], pending: Mutex[i64]) -> i32 uses io {
     0
 }
 
-/// `eider-analyzer --version`: `eider-analyzer <VERSION> (eider <toolchain VERSION>)`, the
+/// `eider-lsp --version`: `eider-lsp <VERSION> (eider <toolchain VERSION>)`, the
 /// toolchain being the one whose compiler it was built with.
 fn version_line() -> List[u8] {
-    let mut l = sys.lit("eider-analyzer ")
+    let mut l = sys.lit("eider-lsp ")
     bytes.append(inout l, sys.lit(ver.VERSION))
     bytes.append(inout l, sys.lit(" (eider "))
     bytes.append(inout l, sys.lit(toolchain.VERSION))
@@ -88,17 +88,17 @@ fn version_line() -> List[u8] {
 }
 
 fn usage() -> List[u8] {
-    let mut t = sys.lit("eider-analyzer ")
+    let mut t = sys.lit("eider-lsp ")
     bytes.append(inout t, sys.lit(ver.VERSION))
     bytes.append(inout t, sys.lit(": a language server for Eider (LSP 3.17 over stdio)"))
     t.push(10)
     for l in [
         "",
         "usage:",
-        "  eider-analyzer [--sync] [--verbose]   serve on stdin/stdout; logs go to stderr",
-        "  eider-analyzer --dump <file.ei>       print the analysis of a file",
-        "  eider-analyzer --dump-lexical <file.ei>   the same from the lexical stand-in alone",
-        "  eider-analyzer --version | --help",
+        "  eider-lsp [--sync] [--verbose]   serve on stdin/stdout; logs go to stderr",
+        "  eider-lsp --dump <file.ei>       print the analysis of a file",
+        "  eider-lsp --dump-lexical <file.ei>   the same from the lexical stand-in alone",
+        "  eider-lsp --version | --help",
         "",
         "  --sync      analyse after every change (no debounce; deterministic output order)",
         "  --verbose   log documents and analysis times",

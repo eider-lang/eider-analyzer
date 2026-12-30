@@ -5,10 +5,10 @@
 import core.sys
 import std.bytes
 import json
-import eider_analyzer.lsp_model as m
-import eider_analyzer.lsp_text as t
-import eider_analyzer.lsp_rpc as rpc
-import eider_analyzer.lsp_analysis as analysis
+import eider_lsp.lsp_model as m
+import eider_lsp.lsp_text as t
+import eider_lsp.lsp_rpc as rpc
+import eider_lsp.lsp_analysis as analysis
 
 /// An analysis of the document `uri` (file 0): the texts of every file in `an.files` as
 /// they were analysed (empty when unreadable) and their line tables.

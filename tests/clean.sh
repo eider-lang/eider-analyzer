@@ -2,12 +2,12 @@
 # No false diagnostics on the language's own code: every .ei file under the toolchain's
 # std/, and examples/ when it is an eider-lang checkout (scripts/env.sh's) is opened in the
 # server, one at a time, and every publishDiagnostics it sends must be empty. These files
-# build with the current compiler, so any diagnostic is the analyzer lagging the language
-# (for example "expected `=`" on `let mut`, before the analyzer was rebuilt for C8.6).
+# build with the current compiler, so any diagnostic is the server lagging the language
+# (for example "expected `=`" on `let mut`, before the server was rebuilt for C8.6).
 # Also fixtures/syntax.ei, which uses the syntax of docs/compiler.md C8.2 to C8.25 (fixtures/dotted/ has C8.26's dotted imports: tests/sessions/dotted.jsonl).
 cd "$(dirname "$0")/.." || exit 1
 root=$(pwd)
-server=$root/target/bin/eider-analyzer
+server=$root/target/bin/eider-lsp
 wire=$root/target/bin/lsp-wire
 T=$root/target/tests
 mkdir -p "$T"

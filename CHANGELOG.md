@@ -1,15 +1,17 @@
 # Changelog
 
-eider-analyzer's versions. It ships with the Eider toolchain: its MAJOR.MINOR is always the
+eider-lsp's versions (eider-analyzer until 0.12.0). It ships with the Eider toolchain: its MAJOR.MINOR is always the
 toolchain's (eider-lang's `VERSION`), its PATCH its own; before 1.0 a MINOR may break
 compatibility. The release process is eider-lang's `docs/site/tooling/releases.md`.
 
 ## 0.12.0
 
+- **eider-analyzer is now eider-lsp**, which is what it is: the repository, the program and the package. Build it again and put
+  `eider-lsp` in your editor's setup where `eider-analyzer` was. The old address of the repository leads to the new one.
 - Editors draw what the compiler reports as unused faded, and deprecated names struck through: diagnostics carry the LSP `tags`
   `Unnecessary` and `Deprecated`.
 - For Eider 0.12: the unused code lints and `@[deprecated]` of its compiler are shown as you type.
-- The Claude Code plugin works on any machine: it starts `eider-analyzer` from your PATH; its command was a path of one computer.
+- The Claude Code plugin works on any machine: it starts `eider-lsp` from your PATH; its command was a path of one computer.
 
 ## 0.11.1
 

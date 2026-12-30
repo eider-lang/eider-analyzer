@@ -1,4 +1,4 @@
-# eider-analyzer: reference
+# eider-lsp: reference
 
 What the server answers, request by request. Installing it and setting up an editor are in the [README](../README.md).
 

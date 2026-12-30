@@ -1,4 +1,4 @@
-# eider-analyzer: development
+# eider-lsp: development
 
 How the server is built, versioned, laid out and tested. What it is for is in the [README](../README.md), what it answers in
 [reference.md](reference.md).
@@ -18,18 +18,18 @@ picks (`scripts/env.sh`): `$EIDER_TOOLCHAIN` (an installed toolchain's directory
 eider-lang checkout for unreleased work), else the installed release for `eider.toml`'s
 `eider = "0.12"` (what `eider toolchain show` prints here). Install `eider` and the latest
 toolchain with eider-lang's `install.sh --toolchain`; without either, the scripts stop with
-exit 2 and say so. The analyzer imports the compiler's modules (`import eiderc.ide`), so the
+exit 2 and say so. The server imports the compiler's modules (`import eiderc.ide`), so the
 toolchain must have `compiler/`: an eider-lang checkout does, and release toolchains do from
 the release after Eider 0.1.0 (eider-lang's `scripts/release.sh`). **The 0.1.0 toolchain has
 no `compiler/`**: with it, `scripts/build.sh` stops (exit 2) and says to set
 `EIDER_TOOLCHAIN` to an eider-lang checkout (of `v0.1.0`, or main).
 
 The sources import their dependencies by package name (`import eiderc.ide`, `import json`,
-`import std.fs`, and their own modules as `import eider_analyzer.lsp_model as m`), which the
+`import std.fs`, and their own modules as `import eider_lsp.lsp_model as m`), which the
 compiler resolves through `eider.lock` (eider-lang docs/compiler.md, "C8.3: packages and
 modules" and "C8.26: dotted imports"); there is no `deps/` link farm.
 `scripts/build.sh` links the toolchain as `target/toolchain`, runs `eider eider-pkg -C .
-fetch` and builds `target/bin/eider-analyzer` with the toolchain's compiler (through `eider`,
+fetch` and builds `target/bin/eider-lsp` with the toolchain's compiler (through `eider`,
 or directly when `eider` is not on the PATH).
 
 ### Dependencies
@@ -48,10 +48,10 @@ fetches and hash-checks); else GitHub. With the override at the locked release,
 
 ### Version
 
-`VERSION` holds eider-analyzer's version, MAJOR.MINOR.PATCH (`CHANGELOG.md`);
-`eider-analyzer --version` prints it with the toolchain it was built with
-(`eider-analyzer 0.12.0 (eider 0.12.0)`), and the LSP `initialize` reply's `serverInfo` has it.
-eider-analyzer ships with the Eider toolchain: its MAJOR.MINOR is always the toolchain's,
+`VERSION` holds eider-lsp's version, MAJOR.MINOR.PATCH (`CHANGELOG.md`);
+`eider-lsp --version` prints it with the toolchain it was built with
+(`eider-lsp 0.12.0 (eider 0.12.0)`), and the LSP `initialize` reply's `serverInfo` has it.
+eider-lsp ships with the Eider toolchain: its MAJOR.MINOR is always the toolchain's,
 its PATCH its own, for fixes between toolchain releases. `scripts/build.sh` stops (exit 2)
 when the toolchain's `VERSION` has another MAJOR.MINOR, or none; `eider.toml`'s
 `eider = "0.12"` makes the compiler say the same (E0811). `lsp_version.ei`, `eider.toml` and
@@ -62,15 +62,15 @@ whether they agree with `VERSION` (eider-lang's `scripts/check-tools.sh` runs it
 
 ## Running the binary
 
-The binary is `target/bin/eider-analyzer`. It needs the Eider toolchain at run time (the
+The binary is `target/bin/eider-lsp`. It needs the Eider toolchain at run time (the
 prelude, `core/prelude.ei`, and the C core for `comptime` constants): set `EIDER_ROOT` to
 the toolchain it was built with, or leave the binary where it is (`target/core` and `target/std` link
 the toolchain's `core/` and `std/`, which the server finds above its own directory, as
 eiderc does).
 
 ```
-eider-analyzer [--sync] [--verbose]   serve on stdin/stdout (logs on stderr)
-eider-analyzer --dump <file.ei>       print the analysis of a file
+eider-lsp [--sync] [--verbose]   serve on stdin/stdout (logs on stderr)
+eider-lsp --dump <file.ei>       print the analysis of a file
 ```
 
 `--verbose` logs analysis and request times; `--sync` analyses after every change (no
@@ -118,8 +118,8 @@ workspace index (`workspace_index`) and the debug lenses and configuration (`deb
 written `${EIDER_LANG}` in the goldens, and other paths of this repository `${REPO}`. `tests/debounce.sh` sends 40 changes in a burst
 and checks they cost one analysis; `tests/clean.sh` opens every `.ei` file of the toolchain's
 `std/` (and `examples/`, in an eider-lang checkout) and fails on any diagnostic (they build, so one would be the
-analyzer lagging the language); `tests/lexical.sh` compares the lexical stand-in's analysis
-(`eider-analyzer --dump-lexical`) of `tests/lexical/*.ei` (`fixtures/syntax.ei` and
+server lagging the language); `tests/lexical.sh` compares the lexical stand-in's analysis
+(`eider-lsp --dump-lexical`) of `tests/lexical/*.ei` (`fixtures/syntax.ei` and
 `fixtures/dotted/lexical.ei`) with golden files; `tests/index.sh` changes, adds and deletes files of a copy of
 `fixtures/modules/` while the server runs and checks that the index follows, scanning only
 the files that changed; `tests/perf.sh` prints the time of every request on
@@ -128,12 +128,12 @@ index of the compiler's directory.
 
 ## Which language it follows
 
-The analyzer follows eider-lang's docs/compiler.md through C8.31 (bitwise operators, `()`,
+The server follows eider-lang's docs/compiler.md through C8.31 (bitwise operators, `()`,
 package imports, operation traits, `let mut` and `mut` patterns, Ref[T], string escapes,
 type aliases, `for (k, v)`, From, `while let`, labeled loops, Default, method chains across
 lines, dotted imports: `import core.sys`, `import std.{bytes, fs as files}`,
 `import std.encoding as enc`, the namespace `import std` with `std.bytes.eq(x)`, a package's
 own modules by its name, interpolation in every string literal, raw and multi-line strings, `defer` and `errdefer`). The compiler is a path dependency, so its parser and checker are always the
-checkout's; what the analyzer adds on top (the stand-in, completion lists, hover texts) is
+checkout's; what the server adds on top (the stand-in, completion lists, hover texts) is
 updated in the same wave as a syntax or IDE-visible change: eider-lang's `scripts/verify.sh`
 rebuilds and tests this repository (the "tools" leg, `scripts/check-tools.sh`).

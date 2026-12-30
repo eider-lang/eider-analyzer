@@ -5,7 +5,7 @@
 # the last publication must be for the final version.
 cd "$(dirname "$0")/.." || exit 1
 root=$(pwd)
-server=$root/target/bin/eider-analyzer
+server=$root/target/bin/eider-lsp
 wire=$root/target/bin/lsp-wire
 T=$root/target/tests
 mkdir -p "$T"

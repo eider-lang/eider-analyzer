@@ -6,7 +6,7 @@
 # scanned only the two files that changed (the server's --verbose log says how many).
 cd "$(dirname "$0")/.." || exit 1
 root=$(pwd)
-server=$root/target/bin/eider-analyzer
+server=$root/target/bin/eider-lsp
 wire=$root/target/bin/lsp-wire
 T=$root/target/tests
 W=$T/index-ws

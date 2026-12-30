@@ -1,12 +1,12 @@
 #!/bin/sh
-# eider-analyzer's version: VERSION, MAJOR.MINOR.PATCH (CHANGELOG.md).
+# eider-lsp's version: VERSION, MAJOR.MINOR.PATCH (CHANGELOG.md).
 #
 #   scripts/version.sh            print the version
 #   scripts/version.sh check      VERSION, lsp_version.ei, eider.toml (`version`, and `eider`:
 #                                 its MAJOR.MINOR) and .claude-plugin/marketplace.json agree
 #   scripts/version.sh sync       write VERSION into the others
 #
-# eider-analyzer ships with the Eider toolchain (eider-lang's docs/site/tooling/releases.md):
+# eider-lsp ships with the Eider toolchain (eider-lang's docs/site/tooling/releases.md):
 # its MAJOR.MINOR is always the toolchain's, its PATCH its own. eider-lang's
 # `scripts/version.sh bump` writes VERSION here and runs `sync`; scripts/build.sh refuses a
 # toolchain of another MAJOR.MINOR.
@@ -22,13 +22,13 @@ case "${1:-}" in
   "") echo "$v" ;;
   check)
     bad=0
-    want() { [ "$2" = "$3" ] || { echo "FAIL eider-analyzer version: $1 says \`$2\`, VERSION says $3" >&2; bad=1; }; }
+    want() { [ "$2" = "$3" ] || { echo "FAIL eider-lsp version: $1 says \`$2\`, VERSION says $3" >&2; bad=1; }; }
     want lsp_version.ei "$(of_ei)" "$v"
     want "eider.toml version" "$(of_toml version)" "$v"
     want "eider.toml eider" "$(of_toml eider)" "$series"
     for p in $(of_plugin); do want .claude-plugin/marketplace.json "$p" "$v"; done
-    [ -n "$(of_plugin)" ] || { echo "FAIL eider-analyzer version: no \"version\" in .claude-plugin/marketplace.json" >&2; bad=1; }
-    [ $bad = 0 ] && echo "ok   eider-analyzer $v (VERSION, lsp_version.ei, eider.toml, marketplace.json)"
+    [ -n "$(of_plugin)" ] || { echo "FAIL eider-lsp version: no \"version\" in .claude-plugin/marketplace.json" >&2; bad=1; }
+    [ $bad = 0 ] && echo "ok   eider-lsp $v (VERSION, lsp_version.ei, eider.toml, marketplace.json)"
     exit $bad ;;
   sync)
     # POSIX sed and awk only (no sed -i): rewrite <file> <program> runs awk over it
