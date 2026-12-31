@@ -1,260 +1,197 @@
 file ${ROOT}/tests/lexical/syntax.ei
 file ${EIDER_LANG}/std/fs.ei
-sym 0 type Kind 1:11:10-11:14 1:11:1-11:54 in - | pub type Kind = | Missing | File | Dir | Link | Other
-sym 1 variant Missing 1:11:19-11:26 1:11:19-11:26 in 0 | Kind.Missing
-sym 2 variant File 1:11:29-11:33 1:11:29-11:33 in 0 | Kind.File
-sym 3 variant Dir 1:11:36-11:39 1:11:36-11:39 in 0 | Kind.Dir
-sym 4 variant Link 1:11:42-11:46 1:11:42-11:46 in 0 | Kind.Link
-sym 5 variant Other 1:11:49-11:54 1:11:49-11:54 in 0 | Kind.Other
-sym 6 function is_absolute 1:28:8-28:19 1:28:1-28:119 in - | pub fn is_absolute(p: List[u8]) -> bool
-sym 7 function from_native 1:32:8-32:19 1:32:1-37:2 in - | pub fn from_native(p: List[u8]) -> List[u8]
-sym 8 function read 1:39:8-39:12 1:39:1-44:2 in - | pub fn read(path: List[u8]) -> Result[List[u8], ioerror.Error] uses fs
-sym 9 function write 1:56:8-56:13 1:56:1-56:111 in - | pub fn write(path: List[u8], data: List[u8]) -> Result[bool, ioerror.Error] uses fs
-sym 10 function append 1:57:8-57:14 1:57:1-57:111 in - | pub fn append(path: List[u8], data: List[u8]) -> Result[bool, ioerror.Error] uses fs
-sym 11 function read_text 1:61:8-61:17 1:61:1-73:2 in - | pub fn read_text(path: List[u8]) -> Result[String, ioerror.Error] uses fs
-sym 12 function write_text 1:77:8-77:18 1:77:1-77:120 in - | pub fn write_text[T](path: List[u8], text: T) -> Result[bool, ioerror.Error] uses fs
-sym 13 function stat 1:85:8-85:12 1:85:1-85:99 in - | pub fn stat(path: List[u8]) -> Result[fd.Stat, ioerror.Error] uses fs
-sym 14 function lstat 1:88:8-88:13 1:88:1-88:101 in - | pub fn lstat(path: List[u8]) -> Result[fd.Stat, ioerror.Error] uses fs
-sym 15 function read_range 1:94:8-94:18 1:94:1-108:2 in - | pub fn read_range(path: List[u8], offset: i64, max: i64) -> Result[List[u8], ioerror.Error] uses io, fs
-sym 16 type FsStats 1:112:10-112:17 1:112:1-112:156 in - | pub type FsStats = { block_size: i64, total_bytes: i64, free_bytes: i64, available_bytes: i64, total_inodes: i64, free_inodes: i64, available_inodes: i64 }
-sym 17 field block_size 1:112:22-112:32 1:112:22-112:37 in 16 | block_size: i64
-sym 18 field total_bytes 1:112:39-112:50 1:112:39-112:55 in 16 | total_bytes: i64
-sym 19 field free_bytes 1:112:57-112:67 1:112:57-112:72 in 16 | free_bytes: i64
-sym 20 field available_bytes 1:112:74-112:89 1:112:74-112:94 in 16 | available_bytes: i64
-sym 21 field total_inodes 1:112:96-112:108 1:112:96-112:113 in 16 | total_inodes: i64
-sym 22 field free_inodes 1:112:115-112:126 1:112:115-112:131 in 16 | free_inodes: i64
-sym 23 field available_inodes 1:112:133-112:149 1:112:133-112:154 in 16 | available_inodes: i64
-sym 24 function statvfs 1:115:8-115:15 1:115:1-122:2 in - | pub fn statvfs(path: List[u8]) -> Result[FsStats, ioerror.Error] uses fs
-sym 25 function chmod 1:154:8-154:13 1:154:1-160:2 in - | pub fn chmod(path: List[u8], mode: u32) -> Result[bool, ioerror.Error] uses fs
-sym 26 function write_mode 1:177:8-177:18 1:177:1-177:138 in - | pub fn write_mode(path: List[u8], data: List[u8], mode: u32) -> Result[bool, ioerror.Error] uses fs
-sym 27 function append_mode 1:180:8-180:19 1:180:1-180:138 in - | pub fn append_mode(path: List[u8], data: List[u8], mode: u32) -> Result[bool, ioerror.Error] uses fs
-sym 28 type Lock 1:189:10-189:14 1:189:1-189:43 in - | pub type Lock = { fd: i32, own: fd.Owned }
-sym 29 field fd 1:189:19-189:21 1:189:19-189:26 in 28 | fd: i32
-sym 30 field own 1:189:28-189:31 1:189:28-189:41 in 28 | own: fd.Owned
-sym 31 method copy 1:193:8-193:12 1:193:5-193:54 in 28 | fn copy(self) -> Lock
-sym 32 function lock 1:227:8-227:12 1:227:1-236:2 in - | pub fn lock(path: List[u8], exclusive: bool) -> Result[Lock, ioerror.Error] uses fs
-sym 33 function try_lock 1:239:8-239:16 1:239:1-252:2 in - | pub fn try_lock(path: List[u8], exclusive: bool) -> Result[Option[Lock], ioerror.Error] uses fs
-sym 34 function lock_until 1:257:8-257:18 1:257:1-278:2 in - | pub fn lock_until(path: List[u8], exclusive: bool, dl: time.Deadline) -> Result[Option[Lock], ioerror.Error] uses fs, clock
-sym 35 function kind 1:280:8-280:12 1:280:1-289:2 in - | pub fn kind(path: List[u8]) -> Kind uses fs
-sym 36 function exists 1:291:8-291:14 1:291:1-296:2 in - | pub fn exists(path: List[u8]) -> bool uses fs
-sym 37 function is_dir 1:299:8-299:14 1:299:1-302:2 in - | pub fn is_dir(path: List[u8]) -> bool uses fs
-sym 38 function list 1:305:8-305:12 1:305:1-310:2 in - | pub fn list(path: List[u8]) -> Result[List[List[u8]], ioerror.Error] uses fs
-sym 39 function sort 1:313:8-313:12 1:313:1-326:2 in - | pub fn sort(xs: List[List[u8]]) -> List[List[u8]]
-sym 40 function mkdir_all 1:329:8-329:17 1:329:1-341:2 in - | pub fn mkdir_all(path: List[u8]) -> Result[bool, ioerror.Error] uses fs
-sym 41 function remove_all 1:345:8-345:18 1:345:1-360:2 in - | pub fn remove_all(path: List[u8]) -> Result[bool, ioerror.Error] uses fs
-sym 42 function symlink 1:363:8-363:15 1:363:1-371:2 in - | pub fn symlink(target: List[u8], link: List[u8]) -> Result[bool, ioerror.Error] uses fs
-sym 43 function cwd 1:373:8-373:11 1:373:1-377:2 in - | pub fn cwd() -> Result[List[u8], ioerror.Error] uses fs
-sym 44 function absolute 1:380:8-380:16 1:380:1-383:2 in - | pub fn absolute(p: List[u8]) -> Result[List[u8], ioerror.Error] uses fs
-sym 45 function canonical 1:386:8-386:17 1:386:1-391:2 in - | pub fn canonical(p: List[u8]) -> Result[List[u8], ioerror.Error] uses fs
-sym 46 function normalize 1:394:8-394:17 1:394:1-423:2 in - | pub fn normalize(p: List[u8]) -> List[u8]
-sym 47 function rename 1:425:8-425:14 1:425:1-433:2 in - | pub fn rename(from: List[u8], to: List[u8]) -> Result[bool, ioerror.Error] uses fs
-sym 48 function copy_all 1:436:8-436:16 1:436:1-451:2 in - | pub fn copy_all(from: List[u8], to: List[u8], skip: List[List[u8]]) -> Result[bool, ioerror.Error] uses fs
-sym 49 function walk 1:454:8-454:12 1:454:1-459:2 in - | pub fn walk(root: List[u8], skip: List[List[u8]]) -> Result[List[List[u8]], ioerror.Error] uses fs
-sym 50 function join 1:482:8-482:12 1:482:1-488:2 in - | pub fn join(a: List[u8], b: List[u8]) -> List[u8]
-sym 51 function dirname 1:491:8-491:15 1:491:1-508:2 in - | pub fn dirname(p: List[u8]) -> List[u8]
-sym 52 module fs 1:1:1-1:1 1:1:1-1:1 in - | ${EIDER_LANG}/std/fs.ei
-sym 53 module fs 0:3:8-3:16 0:3:1-3:16 in - | import "std/fs"
-sym 54 type Handler 0:5:6-5:13 0:5:1-5:42 in - | type Handler = fn(inout i32, i32) -> bool
-sym 55 type Pairs 0:6:6-6:11 0:6:1-6:32 in - | type Pairs[K, V] = List[(K, V)]
-sym 56 type Counter 0:8:6-8:13 0:8:1-8:62 in - | type Counter = { n: i32, step: Handler, log: Ref[List[i32]] }
-sym 57 field n 0:8:18-8:19 0:8:18-8:24 in 56 | n: i32
-sym 58 field step 0:8:26-8:30 0:8:26-8:39 in 56 | step: Handler
-sym 59 field log 0:8:41-8:44 0:8:41-8:60 in 56 | log: Ref[List[i32]]
-sym 60 type Size 0:10:6-10:10 0:10:1-10:28 in - | type Size = | Small | Large
-sym 61 variant Small 0:10:15-10:20 0:10:15-10:20 in 60 | Size.Small
-sym 62 variant Large 0:10:23-10:28 0:10:23-10:28 in 60 | Size.Large
-sym 63 method default 0:13:8-13:15 0:13:5-13:35 in 60 | fn default() -> Size
-sym 64 type AppError 0:16:6-16:14 0:16:1-16:37 in - | type AppError = | Parse(i32) | Other
-sym 65 variant Parse 0:16:19-16:24 0:16:19-16:29 in 64 | AppError.Parse(i32)
-sym 66 variant Other 0:16:32-16:37 0:16:32-16:37 in 64 | AppError.Other
-sym 67 method from 0:19:8-19:12 0:19:5-19:53 in 64 | fn from(value: i32) -> AppError
-sym 68 parameter value 0:19:13-19:18 0:19:13-19:18 in 67 | value: i32
-sym 69 function parse 0:22:4-22:9 0:22:1-25:2 in - | fn parse(n: i32) -> Result[i32, i32]
-sym 70 parameter n 0:22:10-22:11 0:22:10-22:11 in 69 | n: i32
-sym 71 function run 0:27:4-27:7 0:27:1-31:2 in - | fn run(n: i32) -> Result[(), AppError]
-sym 72 parameter n 0:27:8-27:9 0:27:8-27:9 in 71 | n: i32
-sym 73 local v 0:28:9-28:10 0:28:9-28:10 in 71 | let v
-sym 74 function bump 0:33:4-33:8 0:33:1-36:2 in - | fn bump(inout x: i32, by: i32) -> bool
-sym 75 parameter x 0:33:15-33:16 0:33:15-33:16 in 74 | inout x: i32
-sym 76 parameter by 0:33:23-33:25 0:33:23-33:25 in 74 | by: i32
-sym 77 function bits 0:38:4-38:8 0:38:1-46:2 in - | fn bits(x: u32) -> u32
-sym 78 parameter x 0:38:9-38:10 0:38:9-38:10 in 77 | x: u32
-sym 79 local y 0:39:13-39:14 0:39:13-39:14 in 77 | let mut y
-sym 80 function main 0:48:4-48:8 0:48:1-112:2 in - | fn main() uses io
-sym 81 local total 0:49:13-49:18 0:49:13-49:18 in 80 | let mut total
-sym 82 local pairs 0:50:13-50:18 0:50:13-50:18 in 80 | let mut pairs: Pairs[str, i32]
-sym 83 local k 0:52:10-52:11 0:52:10-52:11 in 80 | for (k, v)
-sym 84 local v 0:52:13-52:14 0:52:13-52:14 in 80 | for (k, v)
-sym 85 local m 0:56:13-56:14 0:56:13-56:14 in 80 | let mut m: Map[String, i32]
-sym 86 local k 0:58:10-58:11 0:58:10-58:11 in 80 | for (k, v)
-sym 87 local v 0:58:13-58:14 0:58:13-58:14 in 80 | for (k, v)
-sym 88 local a 0:62:14-62:15 0:62:14-62:15 in 80 | let (mut a
-sym 89 local b 0:62:17-62:18 0:62:17-62:18 in 80 | let (mut a, b
-sym 90 local stack 0:64:13-64:18 0:64:13-64:18 in 80 | let mut stack: List[i32]
-sym 91 local top 0:66:20-66:23 0:66:20-66:23 in 80 | let Some(top
-sym 92 local i 0:69:15-69:16 0:69:15-69:16 in 80 | for i
-sym 93 local j 0:70:19-70:20 0:70:19-70:20 in 80 | for j
-sym 94 local r 0:76:9-76:10 0:76:9-76:10 in 80 | let r: Ref
-sym 95 parameter n 0:77:21-77:22 0:77:21-77:22 in 80 | inout n: i32
-sym 96 local c 0:78:9-78:10 0:78:9-78:10 in 80 | let c: Counter
-sym 97 parameter x 0:78:31-78:32 0:78:31-78:32 in 80 | inout x: i32
-sym 98 parameter by 0:78:39-78:41 0:78:39-78:41 in 80 | by: i32
-sym 99 local seen 0:80:13-80:17 0:80:13-80:17 in 80 | let mut seen
-sym 100 local words 0:83:9-83:14 0:83:9-83:14 in 80 | let words
-sym 101 local s 0:84:9-84:10 0:84:9-84:10 in 80 | let s: String
-sym 102 local size 0:86:9-86:13 0:86:9-86:13 in 80 | let size: Size
-sym 103 local o 0:87:9-87:10 0:87:9-87:10 in 80 | let o
-sym 104 local taken 0:96:13-96:18 0:96:13-96:18 in 80 | let mut taken: Option[i32]
-sym 105 local old 0:97:9-97:12 0:97:9-97:12 in 80 | let old
-sym 106 local _classed 0:99:9-99:17 0:99:9-99:17 in 80 | let _classed
-sym 107 local q 0:101:9-101:10 0:101:9-101:10 in 80 | q
-sym 108 local q 0:101:14-101:15 0:101:14-101:15 in 80 | q
-sym 109 local _shown 0:105:9-105:15 0:105:9-105:15 in 80 | let _shown
-sym 110 local _raw 0:106:9-106:13 0:106:9-106:13 in 80 | let _raw
-sym 111 local _text 0:107:9-107:14 0:107:9-107:14 in 80 | let _text
-sym 112 trait Source 0:116:7-116:13 0:116:1-119:2 in - | trait Source
-sym 113 type Item 0:117:10-117:14 0:117:5-117:14 in 112 | type Item
-sym 114 method pull 0:118:8-118:12 0:118:5-118:39 in 112 | fn pull(self) -> Option[Self.Item]
-sym 115 parameter self 0:118:13-118:17 0:118:13-118:17 in 114 | self
-sym 116 type Ones 0:121:6-121:10 0:121:1-121:23 in - | type Ones = { n: i32 }
-sym 117 field n 0:121:15-121:16 0:121:15-121:21 in 116 | n: i32
-sym 118 method pull 0:125:8-125:12 0:125:5-125:56 in 116 | fn pull(self) -> Option[Self.Item]
-sym 119 parameter self 0:125:13-125:17 0:125:13-125:17 in 118 | self
-sym 120 function pulled 0:128:8-128:14 0:128:1-128:62 in - | pub fn pulled[S: Source](s: S) -> Option[S.Item]
-sym 121 parameter s 0:128:26-128:27 0:128:26-128:27 in 120 | s: S
-sym 122 function mean 0:133:8-133:12 0:133:1-133:53 in - | pub fn mean(a: f64, b: f64) -> f64
-sym 123 parameter a 0:133:13-133:14 0:133:13-133:14 in 122 | a: f64
-sym 124 parameter b 0:133:21-133:22 0:133:21-133:22 in 122 | b: f64
-sym 125 function scaled 0:135:8-135:14 0:135:1-135:54 in - | pub fn scaled(x: f32) -> f32
-sym 126 parameter x 0:135:15-135:16 0:135:15-135:16 in 125 | x: f32
-sym 127 function trunc 0:137:8-137:13 0:137:1-137:49 in - | pub fn trunc(x: f64) -> i32
-sym 128 parameter x 0:137:14-137:15 0:137:14-137:15 in 127 | x: f64
-sym 129 function each 0:140:8-140:12 0:140:1-140:76 in - | pub fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E
-sym 130 parameter f 0:140:21-140:22 0:140:21-140:22 in 129 | f: fn() uses E
-sym 131 parameter g 0:140:37-140:38 0:140:37-140:38 in 129 | g: fn() uses io + clock
-sym 132 trait Shape 0:142:7-142:12 0:142:1-144:2 in - | trait Shape
-sym 133 method area 0:143:8-143:12 0:143:5-143:25 in 132 | fn area(self) -> i64
-sym 134 parameter self 0:143:13-143:17 0:143:13-143:17 in 133 | self
-sym 135 function total 0:146:4-146:9 0:146:1-146:72 in - | fn total(shapes: List[dyn Shape], one: dyn Shape) -> i64
-sym 136 parameter shapes 0:146:10-146:16 0:146:10-146:16 in 135 | shapes: List[dyn Shape]
-sym 137 parameter one 0:146:35-146:38 0:146:35-146:38 in 135 | one: dyn Shape
-sym 138 constant FIRST 0:150:15-150:20 0:150:5-150:45 in 116 | pub const FIRST: Ones = comptime Ones(1)
-sym 139 constant TOP 0:151:11-151:14 0:151:5-151:29 in 116 | const TOP: i32 = i32.MAX
-sym 140 function first 0:154:8-154:13 0:154:1-154:50 in - | pub fn first() -> i32
-ref 0:8:32-8:39 -> 54
-ref 0:12:18-12:22 -> 60
-ref 0:13:21-13:25 -> 60
-ref 0:13:28-13:33 -> 61
-ref 0:18:20-18:28 -> 64
-ref 0:19:28-19:36 -> 64
-ref 0:19:39-19:44 -> 65
-ref 0:19:45-19:50 -> 68
-ref 0:23:8-23:9 -> 70
-ref 0:23:27-23:28 -> 70
-ref 0:24:8-24:9 -> 70
-ref 0:27:30-27:38 -> 64
-ref 0:28:13-28:18 -> 69
-ref 0:28:19-28:20 -> 72
-ref 0:29:8-29:9 -> 73
-ref 0:29:28-29:33 -> 66
-ref 0:34:5-34:6 -> 75
-ref 0:34:10-34:12 -> 76
-ref 0:35:6-35:7 -> 75
-ref 0:39:18-39:19 -> 78
-ref 0:40:5-40:6 -> 79
-ref 0:41:5-41:6 -> 79
-ref 0:41:10-41:11 -> 78
-ref 0:42:5-42:6 -> 79
-ref 0:43:5-43:6 -> 79
-ref 0:44:5-44:6 -> 79
-ref 0:45:5-45:6 -> 79
-ref 0:50:20-50:25 -> 55
-ref 0:51:5-51:10 -> 82
-ref 0:52:19-52:24 -> 82
-ref 0:53:15-53:16 -> 83
-ref 0:54:9-54:14 -> 81
-ref 0:54:18-54:19 -> 84
-ref 0:57:5-57:6 -> 85
-ref 0:58:19-58:20 -> 85
-ref 0:59:15-59:16 -> 86
-ref 0:60:9-60:14 -> 81
-ref 0:60:18-60:19 -> 87
-ref 0:63:5-63:6 -> 88
-ref 0:63:10-63:11 -> 89
-ref 0:65:5-65:10 -> 90
-ref 0:66:27-66:32 -> 90
-ref 0:67:9-67:14 -> 81
-ref 0:67:18-67:21 -> 91
-ref 0:71:16-71:17 -> 93
-ref 0:72:16-72:17 -> 92
-ref 0:73:16-73:17 -> 93
-ref 0:73:20-73:21 -> 92
-ref 0:77:5-77:6 -> 94
-ref 0:77:31-77:32 -> 95
-ref 0:78:13-78:20 -> 56
-ref 0:78:50-78:51 -> 97
-ref 0:78:55-78:57 -> 98
-ref 0:81:8-81:9 -> 96
-ref 0:81:10-81:14 -> 58
-ref 0:81:21-81:25 -> 99
-ref 0:81:32-81:37 -> 81
-ref 0:82:8-82:12 -> 74
-ref 0:82:19-82:23 -> 99
-ref 0:82:30-82:35 -> 81
-ref 0:84:20-84:27 -> 63
-ref 0:86:15-86:19 -> 60
-ref 0:86:22-86:26 -> 60
-ref 0:86:27-86:34 -> 63
-ref 0:88:11-88:12 -> 103
-ref 0:92:11-92:14 -> 71
-ref 0:97:15-97:20 -> 104
-ref 0:99:26-99:31 -> 81
-ref 0:101:25-101:26 -> 108
-ref 0:105:20-105:25 -> 81
-ref 0:105:31-105:36 -> 100
-ref 0:110:11-110:16 -> 81
-ref 0:110:19-110:20 -> 88
-ref 0:110:23-110:27 -> 77
-ref 0:110:40-110:43 -> 105
-ref 0:110:46-110:47 -> 94
-ref 0:110:56-110:61 -> 100
-ref 0:110:77-110:78 -> 101
-ref 0:111:11-111:15 -> 102
-ref 0:123:6-123:12 -> 112
-ref 0:123:17-123:21 -> 116
-ref 0:124:10-124:14 -> 113
-ref 0:125:47-125:51 -> 119
-ref 0:125:52-125:53 -> 117
-ref 0:128:18-128:24 -> 112
-ref 0:128:52-128:53 -> 121
-ref 0:133:39-133:40 -> 123
-ref 0:133:43-133:44 -> 124
-ref 0:135:32-135:33 -> 126
-ref 0:137:32-137:33 -> 128
-ref 0:140:71-140:72 -> 130
-ref 0:146:27-146:32 -> 132
-ref 0:146:44-146:49 -> 132
-ref 0:146:60-146:63 -> 137
-ref 0:146:64-146:68 -> 133
-ref 0:149:6-149:10 -> 116
-ref 0:150:22-150:26 -> 116
-ref 0:150:38-150:42 -> 116
-ref 0:154:25-154:29 -> 116
-ref 0:154:30-154:35 -> 138
-ref 0:154:36-154:37 -> 117
-ref 0:154:40-154:44 -> 116
-ref 0:154:45-154:48 -> 139
-type 1:112:22-112:32 i64
-type 1:112:39-112:50 i64
-type 1:112:57-112:67 i64
-type 1:112:74-112:89 i64
-type 1:112:96-112:108 i64
-type 1:112:115-112:126 i64
-type 1:112:133-112:149 i64
-type 1:124:7-124:14 i64
-type 1:141:7-141:15 u32
-type 1:189:19-189:21 i32
-type 1:189:28-189:31 fd.Owned
+sym 0 module fs 1:1:1-1:1 1:1:1-1:1 in - | ${EIDER_LANG}/std/fs.ei
+sym 1 module fs 0:3:8-3:16 0:3:1-3:16 in - | import "std/fs"
+sym 2 type Handler 0:5:6-5:13 0:5:1-5:42 in - | type Handler = fn(inout i32, i32) -> bool
+sym 3 type Pairs 0:6:6-6:11 0:6:1-6:32 in - | type Pairs[K, V] = List[(K, V)]
+sym 4 type Counter 0:8:6-8:13 0:8:1-8:62 in - | type Counter = { n: i32, step: Handler, log: Ref[List[i32]] }
+sym 5 field n 0:8:18-8:19 0:8:18-8:24 in 4 | n: i32
+sym 6 field step 0:8:26-8:30 0:8:26-8:39 in 4 | step: Handler
+sym 7 field log 0:8:41-8:44 0:8:41-8:60 in 4 | log: Ref[List[i32]]
+sym 8 type Size 0:10:6-10:10 0:10:1-10:28 in - | type Size = | Small | Large
+sym 9 variant Small 0:10:15-10:20 0:10:15-10:20 in 8 | Size.Small
+sym 10 variant Large 0:10:23-10:28 0:10:23-10:28 in 8 | Size.Large
+sym 11 method default 0:13:8-13:15 0:13:5-13:35 in 8 | fn default() -> Size
+sym 12 type AppError 0:16:6-16:14 0:16:1-16:37 in - | type AppError = | Parse(i32) | Other
+sym 13 variant Parse 0:16:19-16:24 0:16:19-16:29 in 12 | AppError.Parse(i32)
+sym 14 variant Other 0:16:32-16:37 0:16:32-16:37 in 12 | AppError.Other
+sym 15 method from 0:19:8-19:12 0:19:5-19:53 in 12 | fn from(value: i32) -> AppError
+sym 16 parameter value 0:19:13-19:18 0:19:13-19:18 in 15 | value: i32
+sym 17 function parse 0:22:4-22:9 0:22:1-25:2 in - | fn parse(n: i32) -> Result[i32, i32]
+sym 18 parameter n 0:22:10-22:11 0:22:10-22:11 in 17 | n: i32
+sym 19 function run 0:27:4-27:7 0:27:1-31:2 in - | fn run(n: i32) -> Result[(), AppError]
+sym 20 parameter n 0:27:8-27:9 0:27:8-27:9 in 19 | n: i32
+sym 21 local v 0:28:9-28:10 0:28:9-28:10 in 19 | let v
+sym 22 function bump 0:33:4-33:8 0:33:1-36:2 in - | fn bump(inout x: i32, by: i32) -> bool
+sym 23 parameter x 0:33:15-33:16 0:33:15-33:16 in 22 | inout x: i32
+sym 24 parameter by 0:33:23-33:25 0:33:23-33:25 in 22 | by: i32
+sym 25 function bits 0:38:4-38:8 0:38:1-46:2 in - | fn bits(x: u32) -> u32
+sym 26 parameter x 0:38:9-38:10 0:38:9-38:10 in 25 | x: u32
+sym 27 local y 0:39:13-39:14 0:39:13-39:14 in 25 | let mut y
+sym 28 function main 0:48:4-48:8 0:48:1-112:2 in - | fn main() uses io
+sym 29 local total 0:49:13-49:18 0:49:13-49:18 in 28 | let mut total
+sym 30 local pairs 0:50:13-50:18 0:50:13-50:18 in 28 | let mut pairs: Pairs[str, i32]
+sym 31 local k 0:52:10-52:11 0:52:10-52:11 in 28 | for (k, v)
+sym 32 local v 0:52:13-52:14 0:52:13-52:14 in 28 | for (k, v)
+sym 33 local m 0:56:13-56:14 0:56:13-56:14 in 28 | let mut m: Map[String, i32]
+sym 34 local k 0:58:10-58:11 0:58:10-58:11 in 28 | for (k, v)
+sym 35 local v 0:58:13-58:14 0:58:13-58:14 in 28 | for (k, v)
+sym 36 local a 0:62:14-62:15 0:62:14-62:15 in 28 | let (mut a
+sym 37 local b 0:62:17-62:18 0:62:17-62:18 in 28 | let (mut a, b
+sym 38 local stack 0:64:13-64:18 0:64:13-64:18 in 28 | let mut stack: List[i32]
+sym 39 local top 0:66:20-66:23 0:66:20-66:23 in 28 | let Some(top
+sym 40 local i 0:69:15-69:16 0:69:15-69:16 in 28 | for i
+sym 41 local j 0:70:19-70:20 0:70:19-70:20 in 28 | for j
+sym 42 local r 0:76:9-76:10 0:76:9-76:10 in 28 | let r: Ref
+sym 43 parameter n 0:77:21-77:22 0:77:21-77:22 in 28 | inout n: i32
+sym 44 local c 0:78:9-78:10 0:78:9-78:10 in 28 | let c: Counter
+sym 45 parameter x 0:78:31-78:32 0:78:31-78:32 in 28 | inout x: i32
+sym 46 parameter by 0:78:39-78:41 0:78:39-78:41 in 28 | by: i32
+sym 47 local seen 0:80:13-80:17 0:80:13-80:17 in 28 | let mut seen
+sym 48 local words 0:83:9-83:14 0:83:9-83:14 in 28 | let words
+sym 49 local s 0:84:9-84:10 0:84:9-84:10 in 28 | let s: String
+sym 50 local size 0:86:9-86:13 0:86:9-86:13 in 28 | let size: Size
+sym 51 local o 0:87:9-87:10 0:87:9-87:10 in 28 | let o
+sym 52 local taken 0:96:13-96:18 0:96:13-96:18 in 28 | let mut taken: Option[i32]
+sym 53 local old 0:97:9-97:12 0:97:9-97:12 in 28 | let old
+sym 54 local _classed 0:99:9-99:17 0:99:9-99:17 in 28 | let _classed
+sym 55 local q 0:101:9-101:10 0:101:9-101:10 in 28 | q
+sym 56 local q 0:101:14-101:15 0:101:14-101:15 in 28 | q
+sym 57 local _shown 0:105:9-105:15 0:105:9-105:15 in 28 | let _shown
+sym 58 local _raw 0:106:9-106:13 0:106:9-106:13 in 28 | let _raw
+sym 59 local _text 0:107:9-107:14 0:107:9-107:14 in 28 | let _text
+sym 60 trait Source 0:116:7-116:13 0:116:1-119:2 in - | trait Source
+sym 61 type Item 0:117:10-117:14 0:117:5-117:14 in 60 | type Item
+sym 62 method pull 0:118:8-118:12 0:118:5-118:39 in 60 | fn pull(self) -> Option[Self.Item]
+sym 63 parameter self 0:118:13-118:17 0:118:13-118:17 in 62 | self
+sym 64 type Ones 0:121:6-121:10 0:121:1-121:23 in - | type Ones = { n: i32 }
+sym 65 field n 0:121:15-121:16 0:121:15-121:21 in 64 | n: i32
+sym 66 method pull 0:125:8-125:12 0:125:5-125:56 in 64 | fn pull(self) -> Option[Self.Item]
+sym 67 parameter self 0:125:13-125:17 0:125:13-125:17 in 66 | self
+sym 68 function pulled 0:128:8-128:14 0:128:1-128:62 in - | pub fn pulled[S: Source](s: S) -> Option[S.Item]
+sym 69 parameter s 0:128:26-128:27 0:128:26-128:27 in 68 | s: S
+sym 70 function mean 0:133:8-133:12 0:133:1-133:53 in - | pub fn mean(a: f64, b: f64) -> f64
+sym 71 parameter a 0:133:13-133:14 0:133:13-133:14 in 70 | a: f64
+sym 72 parameter b 0:133:21-133:22 0:133:21-133:22 in 70 | b: f64
+sym 73 function scaled 0:135:8-135:14 0:135:1-135:54 in - | pub fn scaled(x: f32) -> f32
+sym 74 parameter x 0:135:15-135:16 0:135:15-135:16 in 73 | x: f32
+sym 75 function trunc 0:137:8-137:13 0:137:1-137:49 in - | pub fn trunc(x: f64) -> i32
+sym 76 parameter x 0:137:14-137:15 0:137:14-137:15 in 75 | x: f64
+sym 77 function each 0:140:8-140:12 0:140:1-140:76 in - | pub fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E
+sym 78 parameter f 0:140:21-140:22 0:140:21-140:22 in 77 | f: fn() uses E
+sym 79 parameter g 0:140:37-140:38 0:140:37-140:38 in 77 | g: fn() uses io + clock
+sym 80 trait Shape 0:142:7-142:12 0:142:1-144:2 in - | trait Shape
+sym 81 method area 0:143:8-143:12 0:143:5-143:25 in 80 | fn area(self) -> i64
+sym 82 parameter self 0:143:13-143:17 0:143:13-143:17 in 81 | self
+sym 83 function total 0:146:4-146:9 0:146:1-146:72 in - | fn total(shapes: List[dyn Shape], one: dyn Shape) -> i64
+sym 84 parameter shapes 0:146:10-146:16 0:146:10-146:16 in 83 | shapes: List[dyn Shape]
+sym 85 parameter one 0:146:35-146:38 0:146:35-146:38 in 83 | one: dyn Shape
+sym 86 constant FIRST 0:150:15-150:20 0:150:5-150:45 in 64 | pub const FIRST: Ones = comptime Ones(1)
+sym 87 constant TOP 0:151:11-151:14 0:151:5-151:29 in 64 | const TOP: i32 = i32.MAX
+sym 88 function first 0:154:8-154:13 0:154:1-154:50 in - | pub fn first() -> i32
+ref 0:8:32-8:39 -> 2
+ref 0:12:18-12:22 -> 8
+ref 0:13:21-13:25 -> 8
+ref 0:13:28-13:33 -> 9
+ref 0:18:20-18:28 -> 12
+ref 0:19:28-19:36 -> 12
+ref 0:19:39-19:44 -> 13
+ref 0:19:45-19:50 -> 16
+ref 0:23:8-23:9 -> 18
+ref 0:23:27-23:28 -> 18
+ref 0:24:8-24:9 -> 18
+ref 0:27:30-27:38 -> 12
+ref 0:28:13-28:18 -> 17
+ref 0:28:19-28:20 -> 20
+ref 0:29:8-29:9 -> 21
+ref 0:29:28-29:33 -> 14
+ref 0:34:5-34:6 -> 23
+ref 0:34:10-34:12 -> 24
+ref 0:35:6-35:7 -> 23
+ref 0:39:18-39:19 -> 26
+ref 0:40:5-40:6 -> 27
+ref 0:41:5-41:6 -> 27
+ref 0:41:10-41:11 -> 26
+ref 0:42:5-42:6 -> 27
+ref 0:43:5-43:6 -> 27
+ref 0:44:5-44:6 -> 27
+ref 0:45:5-45:6 -> 27
+ref 0:50:20-50:25 -> 3
+ref 0:51:5-51:10 -> 30
+ref 0:52:19-52:24 -> 30
+ref 0:53:15-53:16 -> 31
+ref 0:54:9-54:14 -> 29
+ref 0:54:18-54:19 -> 32
+ref 0:57:5-57:6 -> 33
+ref 0:58:19-58:20 -> 33
+ref 0:59:15-59:16 -> 34
+ref 0:60:9-60:14 -> 29
+ref 0:60:18-60:19 -> 35
+ref 0:63:5-63:6 -> 36
+ref 0:63:10-63:11 -> 37
+ref 0:65:5-65:10 -> 38
+ref 0:66:27-66:32 -> 38
+ref 0:67:9-67:14 -> 29
+ref 0:67:18-67:21 -> 39
+ref 0:71:16-71:17 -> 41
+ref 0:72:16-72:17 -> 40
+ref 0:73:16-73:17 -> 41
+ref 0:73:20-73:21 -> 40
+ref 0:77:5-77:6 -> 42
+ref 0:77:31-77:32 -> 43
+ref 0:78:13-78:20 -> 4
+ref 0:78:50-78:51 -> 45
+ref 0:78:55-78:57 -> 46
+ref 0:81:8-81:9 -> 44
+ref 0:81:10-81:14 -> 6
+ref 0:81:21-81:25 -> 47
+ref 0:81:32-81:37 -> 29
+ref 0:82:8-82:12 -> 22
+ref 0:82:19-82:23 -> 47
+ref 0:82:30-82:35 -> 29
+ref 0:84:20-84:27 -> 11
+ref 0:86:15-86:19 -> 8
+ref 0:86:22-86:26 -> 8
+ref 0:86:27-86:34 -> 11
+ref 0:88:11-88:12 -> 51
+ref 0:92:11-92:14 -> 19
+ref 0:97:15-97:20 -> 52
+ref 0:99:26-99:31 -> 29
+ref 0:101:25-101:26 -> 56
+ref 0:105:20-105:25 -> 29
+ref 0:105:31-105:36 -> 48
+ref 0:110:11-110:16 -> 29
+ref 0:110:19-110:20 -> 36
+ref 0:110:23-110:27 -> 25
+ref 0:110:40-110:43 -> 53
+ref 0:110:46-110:47 -> 42
+ref 0:110:56-110:61 -> 48
+ref 0:110:77-110:78 -> 49
+ref 0:111:11-111:15 -> 50
+ref 0:123:6-123:12 -> 60
+ref 0:123:17-123:21 -> 64
+ref 0:124:10-124:14 -> 61
+ref 0:125:47-125:51 -> 67
+ref 0:125:52-125:53 -> 65
+ref 0:128:18-128:24 -> 60
+ref 0:128:52-128:53 -> 69
+ref 0:133:39-133:40 -> 71
+ref 0:133:43-133:44 -> 72
+ref 0:135:32-135:33 -> 74
+ref 0:137:32-137:33 -> 76
+ref 0:140:71-140:72 -> 78
+ref 0:146:27-146:32 -> 80
+ref 0:146:44-146:49 -> 80
+ref 0:146:60-146:63 -> 85
+ref 0:146:64-146:68 -> 81
+ref 0:149:6-149:10 -> 64
+ref 0:150:22-150:26 -> 64
+ref 0:150:38-150:42 -> 64
+ref 0:154:25-154:29 -> 64
+ref 0:154:30-154:35 -> 86
+ref 0:154:36-154:37 -> 65
+ref 0:154:40-154:44 -> 64
+ref 0:154:45-154:48 -> 87
 type 0:8:18-8:19 i32
 type 0:8:26-8:30 Handler
 type 0:8:41-8:44 Ref[List[i32]]

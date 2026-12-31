@@ -24,9 +24,25 @@ case $(uname -s) in
     drive=$(cygpath -m "$root" | cut -c1)
     native() { sed "s|$drive:/|/$(echo "$drive" | tr A-Z a-z)/|g"; } ;;
 esac
+# what the listing says about the toolchain's own files is left out, but for the modules and which
+# of their items a name refers to: a change in std/ must not change these goldens
+ours() {
+  awk '
+    $1 == "file" { lib[nf++] = index($2, "${EIDER_LANG}/") == 1; print; next }
+    $1 == "sym" {
+      split($5, at, ":")
+      if (lib[at[1]] && $3 != "module") { to[$2] = "std " $4; next }
+      to[$2] = ns; $2 = ns++
+      if ($8 != "-") $8 = to[$8]
+      print; next
+    }
+    $1 == "ref" || $1 == "type" { split($2, at, ":"); if (lib[at[1]]) next }
+    $1 == "ref" { $4 = to[$4] }
+    { print }'
+}
 for f in tests/lexical/*.ei; do
   name=$(basename "$f" .ei)
-  EIDER_ROOT=$lang "$server" --dump-lexical "$f" 2>&1 | native | sed -e "s|$root/|\${ROOT}/|g" -e "s|$lang/|\${EIDER_LANG}/|g" > "$T/lexical_$name.got"
+  EIDER_ROOT=$lang "$server" --dump-lexical "$f" 2>&1 | native | sed -e "s|$root/|\${ROOT}/|g" -e "s|$lang/|\${EIDER_LANG}/|g" | ours > "$T/lexical_$name.got"
   [ -n "$BLESS" ] && cp "$T/lexical_$name.got" "tests/lexical/$name.out"
   if cmp -s "$T/lexical_$name.got" "tests/lexical/$name.out"; then
     echo "ok   lexical $name ($(grep -c '^sym' "$T/lexical_$name.got") symbols)"
