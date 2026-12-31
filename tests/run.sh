@@ -50,7 +50,8 @@ for s in tests/sessions/*.jsonl; do
   # the toolchain's files (std, core) as ${EIDER_LANG}: the checkout, or target/ when the
   # server finds the toolchain above its own directory (EIDER_ROOT unset); then what is left
   # of this repository's path (the package root of a fixture outside every package) as ${REPO}
-  "$wire" deframe "$root/tests" < "$T/$name.raw" | native | sed -e "s|$root/tests|\${ROOT}|g" -e "s|$toolchain/|\${EIDER_LANG}/|g" -e "s|$root/target/|\${EIDER_LANG}/|g" -e "s|$root|\${REPO}|g" > "$T/$name.got"
+  # (of the list of std's modules only the first: a new module in the toolchain changes nothing here)
+  "$wire" deframe "$root/tests" < "$T/$name.raw" | native | sed -e 's|,{"label":"\([a-z_0-9]*\)","kind":9,"detail":"std\.\1"}||g' -e "s|$root/tests|\${ROOT}|g" -e "s|$toolchain/|\${EIDER_LANG}/|g" -e "s|$root/target/|\${EIDER_LANG}/|g" -e "s|$root|\${REPO}|g" > "$T/$name.got"
   native < "$T/$name.stderr" | sed "s|$root/tests|\${ROOT}|g" > "$T/$name.errgot"
   if [ -n "$BLESS" ]; then
     cp "$T/$name.got" "tests/sessions/$name.out"
