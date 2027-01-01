@@ -8,7 +8,7 @@
     {
       "name": "eider-lsp",
       "description": "Eider language server (eider-lsp): diagnostics, definition, references, hover for .ei files",
-      "version": "0.12.0",
+      "version": "0.13.0",
       "source": "./editors/claude-code",
       "category": "development",
       "strict": false,

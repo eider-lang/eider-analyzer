@@ -4,6 +4,10 @@ eider-lsp's versions (eider-analyzer until 0.12.0). It ships with the Eider tool
 toolchain's (eider-lang's `VERSION`), its PATCH its own; before 1.0 a MINOR may break
 compatibility. The release process is eider-lang's `docs/site/tooling/releases.md`.
 
+## 0.13.0
+
+For Eider 0.13: the version and the `eider` series move to 0.13 with the toolchain; no source changes.
+
 ## 0.12.0
 
 - **eider-analyzer is now eider-lsp**, which is what it is: the repository, the program and the package. Build it again and put

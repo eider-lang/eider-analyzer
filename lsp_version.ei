@@ -6,4 +6,4 @@
 // writes VERSION into the others (eider-lang's scripts/version.sh bump runs it).
 
 /// eider-lsp's version, MAJOR.MINOR.PATCH.
-pub const VERSION: str = "0.12.0"
+pub const VERSION: str = "0.13.0"
