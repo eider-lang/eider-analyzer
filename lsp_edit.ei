@@ -17,13 +17,13 @@ import eider_lsp.lsp_rpc as rpc
 import eider_lsp.lsp_features as feat
 import eider_lsp.lsp_index as index
 
-fn lit(s: str) -> List[u8] { sys.lit(s) }
+private fn lit(s: str) -> List[u8] { sys.lit(s) }
 
-fn is(a: List[u8], s: str) -> bool { bytes.eq(a, sys.lit(s)) }
+private fn is(a: List[u8], s: str) -> bool { bytes.eq(a, sys.lit(s)) }
 
 // ---- names
 
-fn is_keyword(name: List[u8]) -> bool {
+private fn is_keyword(name: List[u8]) -> bool {
     for w in ["fn", "type", "let", "if", "else", "while", "for", "in", "return", "match", "true", "false", "uses", "test",
         "assert", "inout", "as", "const", "module", "break", "continue", "null", "import", "trait", "impl", "pub", "comptime",
         "extern", "export", "unsafe", "_"] {
@@ -33,7 +33,7 @@ fn is_keyword(name: List[u8]) -> bool {
 }
 
 /// An identifier the lexer reads as one name and that is not a keyword.
-pub fn valid_name(name: List[u8]) -> bool {
+fn valid_name(name: List[u8]) -> bool {
     if name.len() == 0 { return false }
     let c0 = name[0]
     if !(bytes.is_alpha(c0) || c0 == 95) { return false }
@@ -43,14 +43,14 @@ pub fn valid_name(name: List[u8]) -> bool {
     !is_keyword(name)
 }
 
-fn lower(b: u8) -> u8 { if b >= 65 && b <= 90 { b + 32 } else { b } }
+private fn lower(b: u8) -> u8 { if b >= 65 && b <= 90 { b + 32 } else { b } }
 
-fn same_icase(a: u8, b: u8) -> bool { lower(a) == lower(b) }
+private fn same_icase(a: u8, b: u8) -> bool { lower(a) == lower(b) }
 
 // ---- where the editor may write
 
 /// The toolchain's directory (with a trailing `/`), from the prelude among the analysed files.
-fn tool_root(r: feat.Res) -> List[u8] {
+private fn tool_root(r: feat.Res) -> List[u8] {
     for p in r.an.files {
         if bytes.ends_with(p, lit("/core/prelude.ei")) {
             let mut d = t.dir_of(t.dir_of(p))
@@ -63,7 +63,7 @@ fn tool_root(r: feat.Res) -> List[u8] {
 
 /// Whether file `file` of the analysis may be edited: file 0 always; a file under a workspace
 /// root; not one of the toolchain's (core, std, the prelude) otherwise.
-pub fn editable(r: feat.Res, roots: List[List[u8]], file: u32) -> bool {
+fn editable(r: feat.Res, roots: List[List[u8]], file: u32) -> bool {
     if file == 0 { return true }
     let f = file as usize
     if f >= r.an.files.len() { return false }
@@ -79,16 +79,16 @@ pub fn editable(r: feat.Res, roots: List[List[u8]], file: u32) -> bool {
 // ---- rename
 
 /// A byte range of file `file` of the analysis.
-pub type Edit = { file: u32, a: usize, b: usize }
+type Edit = { file: u32, a: usize, b: usize }
 
 /// What a rename at a position is: `ok` and the symbol, its name, the span under the cursor
 /// and every edit (each replaces the old name), or `why` it cannot.
-pub type Plan = { ok: bool, why: List[u8], sym: u32, old: List[u8], range: m.Span, edits: List[Edit] }
+type Plan = { ok: bool, why: List[u8], sym: u32, old: List[u8], range: m.Span, edits: List[Edit] }
 
-fn no(why: List[u8]) -> Plan { Plan(false, why, 0, List.new(), m.span(0, 0, 0, 0, 0), List.new()) }
+private fn no(why: List[u8]) -> Plan { Plan(false, why, 0, List.new(), m.span(0, 0, 0, 0, 0), List.new()) }
 
 /// `prepareRename`: the symbol at the position, or why it cannot be renamed.
-pub fn prepare(r: feat.Res, p: t.Pos, roots: List[List[u8]]) -> Plan {
+fn prepare(r: feat.Res, p: t.Pos, roots: List[List[u8]]) -> Plan {
     let h = feat.hit_at(r, p)
     if !h.found { return no(lit("there is nothing to rename at this position")) }
     let s = r.an.symbols[h.sym as usize]
@@ -110,7 +110,7 @@ pub fn prepare(r: feat.Res, p: t.Pos, roots: List[List[u8]]) -> Plan {
 /// reference the compiler resolved to it, in all files; refused when the new name is not an
 /// identifier, is the old one, or any of the places is outside the workspace or does not read
 /// as the old name.
-pub fn rename_plan(r: feat.Res, p: t.Pos, new_name: List[u8], roots: List[List[u8]]) -> Plan {
+fn rename_plan(r: feat.Res, p: t.Pos, new_name: List[u8], roots: List[List[u8]]) -> Plan {
     let base = prepare(r, p, roots)
     if !base.ok { return base }
     if !valid_name(new_name) {
@@ -158,7 +158,7 @@ pub fn rename_plan(r: feat.Res, p: t.Pos, new_name: List[u8], roots: List[List[u
 }
 
 /// The text of file `file` with the plan's edits applied.
-pub fn apply(r: feat.Res, plan: Plan, file: u32, new_name: List[u8]) -> List[u8] {
+fn apply(r: feat.Res, plan: Plan, file: u32, new_name: List[u8]) -> List[u8] {
     let text = r.texts[file as usize]
     let mut offs: List[u64] = List.new()
     for e in plan.edits {
@@ -178,7 +178,7 @@ pub fn apply(r: feat.Res, plan: Plan, file: u32, new_name: List[u8]) -> List[u8]
 }
 
 /// The WorkspaceEdit of a plan: `changes` per file.
-pub fn workspace_edit(r: feat.Res, plan: Plan, new_name: List[u8]) -> List[u8] {
+fn workspace_edit(r: feat.Res, plan: Plan, new_name: List[u8]) -> List[u8] {
     let mut o = lit("{{\"changes\":{{")
     let mut first = true
     for f in 0..r.an.files.len() {
@@ -212,7 +212,7 @@ pub fn workspace_edit(r: feat.Res, plan: Plan, new_name: List[u8]) -> List[u8] {
 }
 
 /// The `prepareRename` result: the range and the placeholder.
-pub fn prepare_json(r: feat.Res, plan: Plan) -> List[u8] {
+fn prepare_json(r: feat.Res, plan: Plan) -> List[u8] {
     let mut o: List[u8] = List.new()
     o.push(123)
     rpc.key(inout o, "range")
@@ -224,18 +224,18 @@ pub fn prepare_json(r: feat.Res, plan: Plan) -> List[u8] {
 
 // ---- calls in the text
 
-fn skip_ws(text: List[u8], i: usize) -> usize {
+private fn skip_ws(text: List[u8], i: usize) -> usize {
     let mut k: usize = i.copy()
     while k < text.len() && bytes.is_space(text[k]) { k += 1 }
     k
 }
 
 /// A call's argument: the byte range [a, b) of its text without the blanks around it.
-type Arg = { a: usize, b: usize }
+private type Arg = { a: usize, b: usize }
 
 /// The arguments of the call whose `(` is at `open`, split at the commas of its own level
 /// (brackets, braces and string literals are skipped, and `//` comments).
-fn call_args(text: List[u8], open: usize) -> List[Arg] {
+private fn call_args(text: List[u8], open: usize) -> List[Arg] {
     let mut args: List[Arg] = List.new()
     let mut depth: u32 = 0
     let mut i: usize = open + 1
@@ -272,7 +272,7 @@ fn call_args(text: List[u8], open: usize) -> List[Arg] {
     List.new()
 }
 
-fn push_arg(inout args: List[Arg], text: List[u8], from: usize, to: usize) {
+private fn push_arg(inout args: List[Arg], text: List[u8], from: usize, to: usize) {
     let mut a: usize = from.copy()
     let mut b: usize = to.copy()
     while a < b && bytes.is_space(text[a]) { a += 1 }
@@ -281,7 +281,7 @@ fn push_arg(inout args: List[Arg], text: List[u8], from: usize, to: usize) {
 }
 
 /// `name = value` at the start of an argument: the name's length, else 0.
-fn named_len(text: List[u8], a: usize, b: usize) -> usize {
+private fn named_len(text: List[u8], a: usize, b: usize) -> usize {
     let mut i: usize = a.copy()
     while i < b && bytes.is_ident(text[i]) { i += 1 }
     if i == a { return 0 }
@@ -293,7 +293,7 @@ fn named_len(text: List[u8], a: usize, b: usize) -> usize {
 
 /// The parameters (kind SK_PARAM; for a variant or a record type its fields) of symbol `idx`,
 /// without `self` when `skip_self`.
-fn params_of(r: feat.Res, idx: u32, skip_self: bool) -> List[u32] {
+private fn params_of(r: feat.Res, idx: u32, skip_self: bool) -> List[u32] {
     let k = r.an.symbols[idx as usize].kind
     let want = if k == m.SK_VARIANT || k == m.SK_TYPE { m.SK_FIELD } else { m.SK_PARAM }
     let mut out: List[u32] = List.new()
@@ -312,9 +312,9 @@ fn params_of(r: feat.Res, idx: u32, skip_self: bool) -> List[u32] {
 
 /// The call around the cursor: its `(`, the number of commas of its own level before the
 /// cursor and where the current argument starts.
-type Open = { found: bool, open: usize, commas: u32, arg: usize }
+private type Open = { found: bool, open: usize, commas: u32, arg: usize }
 
-fn open_call(text: List[u8], off: usize) -> Open {
+private fn open_call(text: List[u8], off: usize) -> Open {
     let mut i: usize = off.copy()
     let mut depth: u32 = 0
     let mut commas: u32 = 0
@@ -357,7 +357,7 @@ fn open_call(text: List[u8], off: usize) -> Open {
 
 /// The label of a callee's signature: its detail for a function, method or variant, the
 /// constructor `Name(field: T, ...)` for a record type.
-fn signature_label(r: feat.Res, idx: u32, params: List[u32]) -> List[u8] {
+private fn signature_label(r: feat.Res, idx: u32, params: List[u32]) -> List[u8] {
     let s = r.an.symbols[idx as usize]
     if s.kind != m.SK_TYPE { return s.detail.copy() }
     let mut l = s.name.copy()
@@ -375,7 +375,7 @@ fn signature_label(r: feat.Res, idx: u32, params: List[u32]) -> List[u8] {
 /// `textDocument/signatureHelp`: the signature of the function, method, variant or record
 /// constructor being called at the position, and the parameter the cursor is in (the one a
 /// named argument names, else by position).
-pub fn signature_help(r: feat.Res, p: t.Pos) -> List[u8] {
+fn signature_help(r: feat.Res, p: t.Pos) -> List[u8] {
     if r.texts.len() == 0 { return lit("null") }
     let text = r.texts[0]
     let starts = r.starts[0]
@@ -448,7 +448,7 @@ pub fn signature_help(r: feat.Res, p: t.Pos) -> List[u8] {
 
 /// One inlay hint; `kind` 1 is a type, 2 a parameter, 0 neither (no `kind` member). The
 /// padding is on the left when `left`, else on the right.
-fn hint(inout o: List[u8], pos: t.Pos, label: List[u8], kind: u64, left: bool) {
+private fn hint(inout o: List[u8], pos: t.Pos, label: List[u8], kind: u64, left: bool) {
     rpc.sep(inout o)
     o.push(123)
     rpc.key(inout o, "position")
@@ -467,7 +467,7 @@ fn hint(inout o: List[u8], pos: t.Pos, label: List[u8], kind: u64, left: bool) {
 /// the parameter's own name or a named argument. With `caps`, also the capabilities a call
 /// needs from its caller (` uses io, net`, after the call's closing parenthesis; the
 /// compiler's `caps`), for the calls whose name is in the lines.
-pub fn inlay_hints(r: feat.Res, first: u32, last: u32, caps: bool) -> List[u8] {
+fn inlay_hints(r: feat.Res, first: u32, last: u32, caps: bool) -> List[u8] {
     let mut o = lit("[")
     if r.texts.len() == 0 { return lit("[]") }
     let text = r.texts[0]
@@ -533,7 +533,7 @@ pub fn inlay_hints(r: feat.Res, first: u32, last: u32, caps: bool) -> List[u8] {
 
 /// The offset of the bracket that closes the one at `open` (strings and `//` comments are
 /// skipped), or None.
-fn close_of(text: List[u8], open: usize) -> Option[usize] {
+private fn close_of(text: List[u8], open: usize) -> Option[usize] {
     let mut depth: u32 = 0
     let mut i: usize = open.copy()
     while i < text.len() {
@@ -564,7 +564,7 @@ fn close_of(text: List[u8], open: usize) -> Option[usize] {
 
 /// Where the call whose name ends at `e` ends: after the `)` of its arguments (type
 /// arguments `[T]` may come first), or `e` when no argument list follows the name.
-fn call_end(text: List[u8], e: usize) -> usize {
+private fn call_end(text: List[u8], e: usize) -> usize {
     let mut k: usize = e.copy()
     if k < text.len() && text[k] == 91 {
         match close_of(text, k) {
@@ -581,7 +581,7 @@ fn call_end(text: List[u8], e: usize) -> usize {
 
 // ---- workspace symbols
 
-fn subsequence(name: List[u8], q: List[u8]) -> bool {
+private fn subsequence(name: List[u8], q: List[u8]) -> bool {
     let mut k: usize = 0
     for b in name {
         if k < q.len() && same_icase(b, q[k]) { k += 1 }
@@ -589,7 +589,7 @@ fn subsequence(name: List[u8], q: List[u8]) -> bool {
     k == q.len()
 }
 
-fn contains_icase(name: List[u8], q: List[u8]) -> bool {
+private fn contains_icase(name: List[u8], q: List[u8]) -> bool {
     if q.len() > name.len() { return false }
     let mut i: usize = 0
     while i + q.len() <= name.len() {
@@ -604,7 +604,7 @@ fn contains_icase(name: List[u8], q: List[u8]) -> bool {
 }
 
 /// 0: the whole name, 1: a prefix, 2: a substring, 3: a subsequence (all ignoring case), 4: none.
-fn rank(name: List[u8], q: List[u8]) -> u32 {
+private fn rank(name: List[u8], q: List[u8]) -> u32 {
     if q.len() == 0 { return 2 }
     if name.len() == q.len() && contains_icase(name, q) { return 0 }
     if name.len() >= q.len() {
@@ -626,7 +626,7 @@ fn rank(name: List[u8], q: List[u8]) -> u32 {
 /// file under the workspace roots, from its text on disk; lsp_index.ei). A file in `open`
 /// (the open documents' paths) is taken from its analysis only: the buffer is newer than the
 /// disk. A symbol both sources have (same file, line and column) is listed once.
-pub fn workspace_symbols(rs: List[feat.Res], query: List[u8], roots: List[List[u8]], ix: index.Index, open: List[List[u8]]) -> List[u8] {
+fn workspace_symbols(rs: List[feat.Res], query: List[u8], roots: List[List[u8]], ix: index.Index, open: List[List[u8]]) -> List[u8] {
     let mut buckets: List[List[u64]] = List.new()
     let mut ibuckets: List[List[u64]] = List.new()
     for _bi in 0..4 {
@@ -715,7 +715,7 @@ pub fn workspace_symbols(rs: List[feat.Res], query: List[u8], roots: List[List[u
 }
 
 /// Whether the symbol at `path`:`line`:`col` was not listed yet; it is now.
-fn unseen(inout seen: List[List[u8]], path: List[u8], line: u32, col: u32) -> bool {
+private fn unseen(inout seen: List[List[u8]], path: List[u8], line: u32, col: u32) -> bool {
     let mut key = path.copy()
     key.push(58)
     bytes.append(inout key, bytes.from_u64(line as u64))
@@ -735,7 +735,7 @@ fn unseen(inout seen: List[List[u8]], path: List[u8], line: u32, col: u32) -> bo
 // client builds the binary and starts lldb-dap (or any adapter that takes a program) on it.
 // The lenses carry what it needs; `eider.debugConfig` gives the launch configuration.
 
-fn file_stem(path: List[u8]) -> List[u8] {
+private fn file_stem(path: List[u8]) -> List[u8] {
     let base = match bytes.rfind_byte(path, 47) {
         Some(k) => bytes.slice(path, k + 1, path.len())
         None => path
@@ -744,7 +744,7 @@ fn file_stem(path: List[u8]) -> List[u8] {
     base
 }
 
-fn debug_dir(root: List[u8]) -> List[u8] {
+private fn debug_dir(root: List[u8]) -> List[u8] {
     let mut d = root.copy()
     if d.len() == 0 || d[d.len() - 1] != 47 { d.push(47) }
     bytes.append(inout d, lit("target/debug"))
@@ -753,7 +753,7 @@ fn debug_dir(root: List[u8]) -> List[u8] {
 
 /// The debug binary of `path` in the package at `root`: `<root>/target/debug/<stem>`, with
 /// `-test` after the stem for the test binary.
-fn debug_program(path: List[u8], root: List[u8], is_test: bool) -> List[u8] {
+private fn debug_program(path: List[u8], root: List[u8], is_test: bool) -> List[u8] {
     let mut p = debug_dir(root)
     p.push(47)
     bytes.append(inout p, file_stem(path))
@@ -761,7 +761,7 @@ fn debug_program(path: List[u8], root: List[u8], is_test: bool) -> List[u8] {
     p
 }
 
-fn str_array(inout o: List[u8], xs: List[List[u8]]) {
+private fn str_array(inout o: List[u8], xs: List[List[u8]]) {
     o.push(91)
     for x in xs {
         rpc.sep(inout o)
@@ -783,7 +783,7 @@ fn str_array(inout o: List[u8], xs: List[List[u8]]) {
 ///   program  the binary; args: its arguments (none)
 ///   env      for a test, EIDER_TEST_FILTER=<name>: the test binary runs the tests whose
 ///            name contains it (eiderc test --filter)
-pub fn debug_target(uri: List[u8], path: List[u8], root: List[u8], is_test: bool, name: List[u8]) -> List[u8] {
+fn debug_target(uri: List[u8], path: List[u8], root: List[u8], is_test: bool, name: List[u8]) -> List[u8] {
     let program = debug_program(path, root, is_test)
     let mut build: List[List[u8]] = List.new()
     for w in ["eiderc", "build"] { build.push(lit(w)) }
@@ -817,7 +817,7 @@ pub fn debug_target(uri: List[u8], path: List[u8], root: List[u8], is_test: bool
 /// `env` (as `NAME=value` strings, which every lldb-dap takes) and, when `printers` (the
 /// toolchain's debug/eider_lldb.py) is not empty, `preRunCommands` that import it, so String,
 /// List, Map and enums print as written.
-pub fn debug_config(path: List[u8], root: List[u8], is_test: bool, name: List[u8], printers: List[u8]) -> List[u8] {
+fn debug_config(path: List[u8], root: List[u8], is_test: bool, name: List[u8], printers: List[u8]) -> List[u8] {
     let mut title = lit("Debug ")
     if is_test {
         bytes.append(inout title, lit("test \""))
@@ -848,7 +848,7 @@ pub fn debug_config(path: List[u8], root: List[u8], is_test: bool, name: List[u8
     o
 }
 
-fn lens(inout o: List[u8], r: feat.Res, at: m.Span, title: str, command: str, args: List[u8]) {
+private fn lens(inout o: List[u8], r: feat.Res, at: m.Span, title: str, command: str, args: List[u8]) {
     rpc.sep(inout o)
     o.push(123)
     rpc.key(inout o, "range")
@@ -870,7 +870,7 @@ fn lens(inout o: List[u8], r: feat.Res, at: m.Span, title: str, command: str, ar
 /// <file> --filter <name>`) and `Debug test`; on `fn main`, `Debug`. The debug lenses are
 /// the command `eider.debug` with one argument, `debug_target`'s object. `path` is the
 /// document's file and `root` its package root. The client runs both commands.
-pub fn code_lenses(r: feat.Res, path: List[u8], root: List[u8]) -> List[u8] {
+fn code_lenses(r: feat.Res, path: List[u8], root: List[u8]) -> List[u8] {
     let mut o = lit("[")
     for s in r.an.symbols {
         if s.span.file != 0 { continue }
@@ -889,7 +889,7 @@ pub fn code_lenses(r: feat.Res, path: List[u8], root: List[u8]) -> List[u8] {
 }
 
 /// Whether `s` is an item of its module (ide.ei: no container; the stand-in: none either).
-fn top_level(r: feat.Res, s: m.Symbol) -> bool {
+private fn top_level(r: feat.Res, s: m.Symbol) -> bool {
     if s.container == m.NONE { return true }
     (s.container as usize) < r.an.symbols.len() && r.an.symbols[s.container as usize].kind == m.SK_MODULE
 }
@@ -898,7 +898,7 @@ fn top_level(r: feat.Res, s: m.Symbol) -> bool {
 
 /// The byte offset of the `}` that closes the match whose `match` keyword starts at `from`,
 /// or None.
-fn match_close(text: List[u8], from: usize) -> Option[usize] {
+private fn match_close(text: List[u8], from: usize) -> Option[usize] {
     let mut i: usize = from.copy()
     let mut depth: u32 = 0
     let mut opened = false
@@ -932,14 +932,14 @@ fn match_close(text: List[u8], from: usize) -> Option[usize] {
     None
 }
 
-fn line_start(text: List[u8], off: usize) -> usize {
+private fn line_start(text: List[u8], off: usize) -> usize {
     let mut i: usize = off.copy()
     while i > 0 && text[i - 1] != 10 { i -= 1 }
     i
 }
 
 /// The indentation of the line starting at `ls`.
-fn indent_at(text: List[u8], ls: usize) -> List[u8] {
+private fn indent_at(text: List[u8], ls: usize) -> List[u8] {
     let mut e: usize = ls.copy()
     while e < text.len() && (text[e] == 32 || text[e] == 9) { e += 1 }
     bytes.slice(text, ls, e)
@@ -949,9 +949,9 @@ fn indent_at(text: List[u8], ls: usize) -> List[u8] {
 /// backquotes and separated by `, ` (a value has commas and parentheses of its own:
 /// `(Circle(_), Some(false))`), and whether the list ends with `...` (the compiler lists at
 /// most 12; eider-lang docs/compiler.md, "C8.105").
-type Also = { items: List[List[u8]], more: bool }
+private type Also = { items: List[List[u8]], more: bool }
 
-fn also_unhandled(help: List[u8]) -> Also {
+private fn also_unhandled(help: List[u8]) -> Also {
     let mut items: List[List[u8]] = List.new()
     let marker = lit("also not handled: ")
     let mut i: usize = match bytes.find(help, marker, 0) {
@@ -976,7 +976,7 @@ fn also_unhandled(help: List[u8]) -> Also {
 }
 
 /// One quick fix of diagnostic `d`: insert `arms` at the start of the line at offset `ls`.
-fn arm_action(inout o: List[u8], r: feat.Res, d: m.Diag, title: List[u8], arms: List[u8], ls: usize) {
+private fn arm_action(inout o: List[u8], r: feat.Res, d: m.Diag, title: List[u8], arms: List[u8], ls: usize) {
     let text = r.texts[0]
     let starts = r.starts[0]
     if o.len() > 0 { o.push(44) }
@@ -1001,7 +1001,7 @@ fn arm_action(inout o: List[u8], r: feat.Res, d: m.Diag, title: List[u8], arms: 
     o.push(125)
 }
 
-fn arm_line(inout o: List[u8], indent: List[u8], value: List[u8]) {
+private fn arm_line(inout o: List[u8], indent: List[u8], value: List[u8]) {
     bytes.append(inout o, indent)
     bytes.append(inout o, value)
     bytes.append(inout o, lit(" => panic(\"not handled\".to_string())\n"))
@@ -1013,7 +1013,7 @@ fn arm_line(inout o: List[u8], indent: List[u8], value: List[u8]) {
 /// when the help lists more unhandled values, one that adds an arm for each: the message's
 /// first, then the help's in order ("Add all N missing arms"; "Add the N listed missing
 /// arms" when the help's list ends with `...`, since there are more than it names).
-pub fn match_arm_actions(r: feat.Res, first: u32, last: u32) -> List[u8] {
+fn match_arm_actions(r: feat.Res, first: u32, last: u32) -> List[u8] {
     let mut o: List[u8] = List.new()
     if r.texts.len() == 0 { return o }
     let text = r.texts[0]
@@ -1062,7 +1062,7 @@ pub fn match_arm_actions(r: feat.Res, first: u32, last: u32) -> List[u8] {
 }
 
 /// The code actions `base` (a JSON array) and `extra` (the inner text of one) together.
-pub fn merge_actions(base: List[u8], extra: List[u8]) -> List[u8] {
+fn merge_actions(base: List[u8], extra: List[u8]) -> List[u8] {
     if extra.len() == 0 { return base }
     let mut o = bytes.slice(base, 0, base.len() - 1)
     if o.len() > 1 { o.push(44) }

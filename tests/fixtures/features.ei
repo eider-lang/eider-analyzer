@@ -1,7 +1,7 @@
 // features: the fixture of rename, signature help, inlay hints, workspace symbols, code lenses
 // and "add the missing match arm" (session features)
 
-pub type Shape = | Circle(r: i32) | Square(side: i32) | Tri(a: i32, b: i32)
+type Shape = | Circle(r: i32) | Square(side: i32) | Tri(a: i32, b: i32)
 
 type Point = { x: i32, y: i32 }
 

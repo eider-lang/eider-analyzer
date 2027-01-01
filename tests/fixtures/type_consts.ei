@@ -4,7 +4,7 @@ type Ticks = distinct i64
 
 impl Ticks {
     /// no time
-    pub const ZERO: Ticks = 0
+    const ZERO: Ticks = 0
     const DAY: Ticks = 86400
 
     fn is_day(self) -> bool { self == Ticks.DAY }

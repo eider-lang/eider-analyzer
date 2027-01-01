@@ -12,15 +12,15 @@ import eider_lsp.lsp_analysis as analysis
 
 /// An analysis of the document `uri` (file 0): the texts of every file in `an.files` as
 /// they were analysed (empty when unreadable) and their line tables.
-pub type Res = { an: m.Analysis, texts: List[List[u8]], starts: List[List[u32]], uri: List[u8], version: i64 }
+type Res = { an: m.Analysis, texts: List[List[u8]], starts: List[List[u32]], uri: List[u8], version: i64 }
 
-pub fn uri_of(r: Res, file: u32) -> List[u8] {
+fn uri_of(r: Res, file: u32) -> List[u8] {
     if file == 0 { return r.uri }
     if (file as usize) < r.an.files.len() { return t.path_to_uri(r.an.files[file as usize]) }
     r.uri
 }
 
-pub fn pos_json(inout o: List[u8], p: t.Pos) {
+fn pos_json(inout o: List[u8], p: t.Pos) {
     bytes.append(inout o, sys.lit("{{\"line\":"))
     bytes.append(inout o, rpc.num(p.line as u64))
     bytes.append(inout o, sys.lit(",\"character\":"))
@@ -29,7 +29,7 @@ pub fn pos_json(inout o: List[u8], p: t.Pos) {
 }
 
 /// Eider (line, col) in file `file` as an LSP position.
-pub fn lsp_pos(r: Res, file: u32, line: u32, col: u32) -> t.Pos {
+fn lsp_pos(r: Res, file: u32, line: u32, col: u32) -> t.Pos {
     let f = file as usize
     if f < r.texts.len() && r.texts[f].len() > 0 { return t.to_lsp(r.texts[f], r.starts[f], line, col) }
     // no text: assume ASCII
@@ -38,7 +38,7 @@ pub fn lsp_pos(r: Res, file: u32, line: u32, col: u32) -> t.Pos {
     t.Pos(l, c)
 }
 
-pub fn range_json(inout o: List[u8], r: Res, s: m.Span) {
+fn range_json(inout o: List[u8], r: Res, s: m.Span) {
     bytes.append(inout o, sys.lit("{{\"start\":"))
     pos_json(inout o, lsp_pos(r, s.file, s.line, s.col))
     bytes.append(inout o, sys.lit(",\"end\":"))
@@ -46,7 +46,7 @@ pub fn range_json(inout o: List[u8], r: Res, s: m.Span) {
     o.push(125)
 }
 
-fn location_json(inout o: List[u8], r: Res, s: m.Span) {
+private fn location_json(inout o: List[u8], r: Res, s: m.Span) {
     bytes.append(inout o, sys.lit("{{\"uri\":"))
     json.quote_into(inout o, uri_of(r, s.file))
     bytes.append(inout o, sys.lit(",\"range\":"))
@@ -55,19 +55,19 @@ fn location_json(inout o: List[u8], r: Res, s: m.Span) {
 }
 
 /// An LSP position in the document as Eider (line, col) packed (lsp_text.pack).
-pub fn eider_pos(r: Res, p: t.Pos) -> u64 {
+fn eider_pos(r: Res, p: t.Pos) -> u64 {
     if r.texts.len() == 0 { return t.pack(p.line + 1, p.ch + 1) }
     t.from_lsp(r.texts[0], r.starts[0], p)
 }
 
-fn inside(s: m.Span, l: u32, c: u32) -> bool {
+private fn inside(s: m.Span, l: u32, c: u32) -> bool {
     s.file == 0 && t.contains(s.line, s.col, s.end_line, s.end_col, l, c)
 }
 
 /// What is at the position: a reference's target or a declaration, with the span there.
-pub type Hit = { sym: u32, span: m.Span, found: bool }
+type Hit = { sym: u32, span: m.Span, found: bool }
 
-pub fn hit_at(r: Res, p: t.Pos) -> Hit {
+fn hit_at(r: Res, p: t.Pos) -> Hit {
     let e = eider_pos(r, p)
     let l = t.pk_line(e)
     let c = t.pk_col(e)
@@ -89,7 +89,7 @@ pub fn hit_at(r: Res, p: t.Pos) -> Hit {
 
 // ---- definition, references
 
-pub fn definition(r: Res, p: t.Pos) -> List[u8] {
+fn definition(r: Res, p: t.Pos) -> List[u8] {
     let h = hit_at(r, p)
     if !h.found { return sys.lit("null") }
     let s = r.an.symbols[h.sym as usize]
@@ -110,7 +110,7 @@ pub fn definition(r: Res, p: t.Pos) -> List[u8] {
 /// as `[{"name":..., "text":...}]`: the ones specialized from the declaration it is (or its
 /// calls resolve to), or, for a type, the ones for that type (`Point.enc`). The text is what
 /// `eiderc expand` prints (compiler/ide.ei's `Expansion`).
-pub fn expansions(r: Res, p: t.Pos) -> List[u8] {
+fn expansions(r: Res, p: t.Pos) -> List[u8] {
     let mut o = sys.lit("[")
     let h = hit_at(r, p)
     if h.found {
@@ -131,7 +131,7 @@ pub fn expansions(r: Res, p: t.Pos) -> List[u8] {
     o
 }
 
-pub fn references(r: Res, p: t.Pos, include_decl: bool) -> List[u8] {
+fn references(r: Res, p: t.Pos, include_decl: bool) -> List[u8] {
     let h = hit_at(r, p)
     if !h.found { return sys.lit("null") }
     let mut o = sys.lit("[")
@@ -150,7 +150,7 @@ pub fn references(r: Res, p: t.Pos, include_decl: bool) -> List[u8] {
 
 // ---- hover
 
-pub fn hover(r: Res, p: t.Pos) -> List[u8] uses fs {
+fn hover(r: Res, p: t.Pos) -> List[u8] uses fs {
     let e = eider_pos(r, p)
     let l = t.pk_line(e)
     let c = t.pk_col(e)
@@ -259,7 +259,7 @@ pub fn hover(r: Res, p: t.Pos) -> List[u8] uses fs {
 }
 
 /// Hover text for a built-in type or function (they have no declaration to show).
-fn builtin_doc(name: List[u8]) -> List[u8] {
+private fn builtin_doc(name: List[u8]) -> List[u8] {
     let mut sig = ""
     let mut what = ""
     if bytes.eq(name, sys.lit("Ref")) {
@@ -301,7 +301,7 @@ fn builtin_doc(name: List[u8]) -> List[u8] {
 
 /// Hover text for a package namespace's alias (`std` of `import std`, which names no module
 /// and so has no reference; docs/compiler.md, "C8.26"), or empty.
-fn namespace_doc(r: Res, name: List[u8]) -> List[u8] {
+private fn namespace_doc(r: Res, name: List[u8]) -> List[u8] {
     if r.texts.len() == 0 { return List.new() }
     for im in analysis.imports_in(r.texts[0]) {
         if im.form != m.IM_NAMESPACE || !bytes.eq(im.alias, name) { continue }
@@ -319,7 +319,7 @@ fn namespace_doc(r: Res, name: List[u8]) -> List[u8] {
     List.new()
 }
 
-fn base_name(path: List[u8]) -> List[u8] {
+private fn base_name(path: List[u8]) -> List[u8] {
     match bytes.rfind_byte(path, 47) {
         Some(i) => bytes.slice(path, i + 1, path.len())
         None => path
@@ -329,7 +329,7 @@ fn base_name(path: List[u8]) -> List[u8] {
 // ---- document symbols
 
 /// LSP SymbolKind for a symbol (`variants`: a type with variants is an Enum).
-pub fn symbol_kind(k: u32, variants: bool) -> u64 {
+fn symbol_kind(k: u32, variants: bool) -> u64 {
     if k == m.SK_MODULE { return 2 }
     if k == m.SK_TYPE {
         if variants { return 10 }
@@ -347,16 +347,16 @@ pub fn symbol_kind(k: u32, variants: bool) -> u64 {
     13
 }
 
-fn outline(k: u32) -> bool { k != m.SK_PARAM && k != m.SK_LOCAL }
+private fn outline(k: u32) -> bool { k != m.SK_PARAM && k != m.SK_LOCAL }
 
 /// ide.analyze's symbol for a whole module (span 1:1-1:1, full: the file): not an item of
 /// the outline. (The lexical fallback's module symbols are import aliases, with a name span.)
-pub fn whole_module(s: m.Symbol) -> bool {
+fn whole_module(s: m.Symbol) -> bool {
     s.kind == m.SK_MODULE && s.span.line == s.span.end_line && s.span.col == s.span.end_col
 }
 
 /// The source text of a span in file 0 (empty if it spans lines).
-fn span_text(r: Res, s: m.Span) -> List[u8] {
+private fn span_text(r: Res, s: m.Span) -> List[u8] {
     if s.file != 0 || s.line != s.end_line || r.texts.len() == 0 { return List.new() }
     let a = t.offset_of(r.texts[0], r.starts[0], s.line, s.col)
     let b = t.offset_of(r.texts[0], r.starts[0], s.end_line, s.end_col)
@@ -366,9 +366,9 @@ fn span_text(r: Res, s: m.Span) -> List[u8] {
 /// The import aliases of the document (`g` in `import "geo.ei" as g` or `import app.geo as g`,
 /// `geo` without `as`)
 /// with the file of their module: (name, file) from references to module symbols.
-type Alias = { name: List[u8], file: u32 }
+private type Alias = { name: List[u8], file: u32 }
 
-fn aliases(r: Res) -> List[Alias] {
+private fn aliases(r: Res) -> List[Alias] {
     let mut out: List[Alias] = List.new()
     let imps: List[m.Import] = if r.texts.len() > 0 { analysis.imports_in(r.texts[0]) } else { List.new() }
     for x in r.an.refs {
@@ -395,7 +395,7 @@ fn aliases(r: Res) -> List[Alias] {
 /// import's alias (or its last segment when it has none), or a use `alias.Name`; not the
 /// last segment of `import std.fs as files`, nor the module segment of a namespace use
 /// (`bytes` of `std.bytes.eq`, which binds no name `bytes`).
-fn binds_alias(r: Res, imps: List[m.Import], sp: m.Span) -> bool {
+private fn binds_alias(r: Res, imps: List[m.Import], sp: m.Span) -> bool {
     for im in imps {
         if im.name.line == sp.line && im.name.col == sp.col { return im.form != m.IM_NAMESPACE }
         if t.contains(im.stmt.line, im.stmt.col, im.stmt.end_line, im.stmt.end_col, sp.line, sp.col) { return false }
@@ -405,7 +405,7 @@ fn binds_alias(r: Res, imps: List[m.Import], sp: m.Span) -> bool {
     !(a > 0 && r.texts[0][a - 1] == 46)
 }
 
-pub fn document_symbols(r: Res) -> List[u8] {
+fn document_symbols(r: Res) -> List[u8] {
     let n = r.an.symbols.len()
     // children of each symbol (outline symbols of this file only), and which are roots
     let mut first: List[u32] = List.new()
@@ -442,7 +442,7 @@ pub fn document_symbols(r: Res) -> List[u8] {
     o
 }
 
-fn sym_json(inout o: List[u8], r: Res, i: u32, first: List[u32], next: List[u32], variants: List[bool], depth: u32) {
+private fn sym_json(inout o: List[u8], r: Res, i: u32, first: List[u32], next: List[u32], variants: List[bool], depth: u32) {
     let s = r.an.symbols[i as usize]
     rpc.sep(inout o)
     o.push(123)
@@ -475,7 +475,7 @@ fn sym_json(inout o: List[u8], r: Res, i: u32, first: List[u32], next: List[u32]
 
 // ---- folding ranges
 
-pub fn folding(r: Res) -> List[u8] {
+fn folding(r: Res) -> List[u8] {
     let mut o = sys.lit("[")
     for s in r.an.symbols {
         let f = s.full
@@ -510,7 +510,7 @@ pub fn folding(r: Res) -> List[u8] {
     o
 }
 
-fn folding_imports(inout o: List[u8], a: u32, b: u32) {
+private fn folding_imports(inout o: List[u8], a: u32, b: u32) {
     if a == 0 || b <= a { return }
     rpc.sep(inout o)
     o.push(123)
@@ -523,12 +523,12 @@ fn folding_imports(inout o: List[u8], a: u32, b: u32) {
 // ---- semantic tokens
 
 /// The legend: token types and modifiers, in index order.
-pub fn legend() -> List[u8] {
+fn legend() -> List[u8] {
     sys.lit("{{\"tokenTypes\":[\"namespace\",\"type\",\"enumMember\",\"property\",\"function\",\"method\",\"parameter\",\"variable\",\"interface\",\"enum\"],\"tokenModifiers\":[\"declaration\",\"readonly\"]}}")
 }
 
 /// The token type index for a symbol kind, or NONE (tests aren't highlighted).
-fn token_type(k: u32) -> u32 {
+private fn token_type(k: u32) -> u32 {
     if k == m.SK_MODULE { return 0 }
     if k == m.SK_TYPE { return 1 }
     if k == m.SK_VARIANT { return 2 }
@@ -542,7 +542,7 @@ fn token_type(k: u32) -> u32 {
 }
 
 /// Bottom-up merge sort.
-pub fn sort_u64(xs: List[u64]) -> List[u64] {
+fn sort_u64(xs: List[u64]) -> List[u64] {
     let n = xs.len()
     let mut a = xs.copy()
     let mut b = xs.copy()
@@ -575,7 +575,7 @@ pub fn sort_u64(xs: List[u64]) -> List[u64] {
     a
 }
 
-pub fn semantic_tokens(r: Res) -> List[u8] {
+fn semantic_tokens(r: Res) -> List[u8] {
     if r.texts.len() == 0 { return sys.lit("{{\"data\":[]}}") }
     // candidates: (span, type, modifiers) packed for sorting by position
     let mut spans: List[m.Span] = List.new()
@@ -641,7 +641,7 @@ pub fn semantic_tokens(r: Res) -> List[u8] {
     o
 }
 
-fn add_token(inout spans: List[m.Span], inout kinds: List[u32], inout keys: List[u64], s: m.Span, k: u32) {
+private fn add_token(inout spans: List[m.Span], inout kinds: List[u32], inout keys: List[u64], s: m.Span, k: u32) {
     if spans.len() >= 1048575 { return }
     let idx = spans.len() as u64
     spans.push(s)
@@ -651,7 +651,7 @@ fn add_token(inout spans: List[m.Span], inout kinds: List[u32], inout keys: List
 
 // ---- completion
 
-fn completion_kind(k: u32) -> u64 {
+private fn completion_kind(k: u32) -> u64 {
     if k == m.SK_MODULE { return 9 }
     if k == m.SK_TYPE { return 22 }
     if k == m.SK_VARIANT { return 20 }
@@ -663,7 +663,7 @@ fn completion_kind(k: u32) -> u64 {
     6
 }
 
-fn item_json(inout o: List[u8], label: List[u8], kind: u64, detail: List[u8]) {
+private fn item_json(inout o: List[u8], label: List[u8], kind: u64, detail: List[u8]) {
     rpc.sep(inout o)
     o.push(123)
     rpc.kv_str(inout o, "label", label)
@@ -672,7 +672,7 @@ fn item_json(inout o: List[u8], label: List[u8], kind: u64, detail: List[u8]) {
     o.push(125)
 }
 
-fn contains_name(xs: List[List[u8]], x: List[u8]) -> bool {
+private fn contains_name(xs: List[List[u8]], x: List[u8]) -> bool {
     for y in xs {
         if bytes.eq(y, x) { return true }
     }
@@ -682,7 +682,7 @@ fn contains_name(xs: List[List[u8]], x: List[u8]) -> bool {
 /// Completion at `p` in the document's current `text` (which may be newer than the
 /// analysis: the receiver before a `.` is looked up by name). `path` is the document's
 /// file (module paths are completed from its package).
-pub fn completion(r: Res, path: List[u8], text: List[u8], starts: List[u32], p: t.Pos) -> List[u8] uses io, fs {
+fn completion(r: Res, path: List[u8], text: List[u8], starts: List[u32], p: t.Pos) -> List[u8] uses io, fs {
     let off = t.offset_of_pos(text, starts, p)
     // the identifier prefix being typed
     let mut a = off.copy()
@@ -757,7 +757,7 @@ pub fn completion(r: Res, path: List[u8], text: List[u8], starts: List[u32], p: 
 
 /// Whether an attribute's name starts at offset `k`: right after `@[`, or after a `,` of the
 /// group `@[a(...), |` (docs/compiler.md, "C8.60").
-fn in_group_head(text: List[u8], k: usize) -> bool {
+private fn in_group_head(text: List[u8], k: usize) -> bool {
     let mut j = k.copy()
     while j > 0 && (text[j - 1] == 32 || text[j - 1] == 9 || text[j - 1] == 10 || text[j - 1] == 13) { j -= 1 }
     if j == 0 { return false }
@@ -785,7 +785,7 @@ fn in_group_head(text: List[u8], k: usize) -> bool {
 /// When offset `a` (the start of the identifier being typed) is where a key of an attribute
 /// goes, `@[name(` or `@[alias.name(` (or after a `,` of the group) then keys and values up to
 /// a `,`: the attribute's name, else empty.
-fn attr_context(text: List[u8], a: usize) -> List[u8] {
+private fn attr_context(text: List[u8], a: usize) -> List[u8] {
     let none: List[u8] = List.new()
     let mut j = a.copy()
     while j > 0 && (text[j - 1] == 32 || text[j - 1] == 9 || text[j - 1] == 10 || text[j - 1] == 13) { j -= 1 }
@@ -820,7 +820,7 @@ fn attr_context(text: List[u8], a: usize) -> List[u8] {
 
 /// The keys of attribute `name` (the fields of the record type its `attr` declares) that
 /// start with `prefix`.
-fn attr_keys(inout o: List[u8], inout seen: List[List[u8]], r: Res, name: List[u8], prefix: List[u8]) {
+private fn attr_keys(inout o: List[u8], inout seen: List[List[u8]], r: Res, name: List[u8], prefix: List[u8]) {
     for x in r.an.symbols {
         if x.kind != m.SK_FIELD || x.container == m.NONE || (x.container as usize) >= r.an.symbols.len() { continue }
         let c = r.an.symbols[x.container as usize]
@@ -835,11 +835,11 @@ fn attr_keys(inout o: List[u8], inout seen: List[List[u8]], r: Res, name: List[u
 /// Where a module path is typed (`found`): `segs` the segments before the one being typed,
 /// including a group's prefix (`import std.{bytes, f` -> [std]); `alias` when it is an
 /// `as` name instead (nothing to complete).
-type PathCtx = { found: bool, segs: List[List[u8]], alias: bool }
+private type PathCtx = { found: bool, segs: List[List[u8]], alias: bool }
 
 /// Whether offset `a` (the start of the identifier being typed) is in a module path of an
 /// import: `import |`, `import a.b.|`, `import a.{x, b.|` (a group across lines too).
-fn path_context(text: List[u8], a: usize) -> PathCtx {
+private fn path_context(text: List[u8], a: usize) -> PathCtx {
     let none = PathCtx(false, List.new(), false)
     // the segments typed before: `a.b.`
     let sb = segments_before(text, a)
@@ -879,9 +879,9 @@ fn path_context(text: List[u8], a: usize) -> PathCtx {
 
 /// The segments `a.b.` before offset `at` (each an identifier followed by `.`), in order,
 /// and the offset where the first starts; not `found` when a `.` has no identifier before it.
-type Segs = { found: bool, segs: List[List[u8]], at: usize }
+private type Segs = { found: bool, segs: List[List[u8]], at: usize }
 
-fn segments_before(text: List[u8], at: usize) -> Segs {
+private fn segments_before(text: List[u8], at: usize) -> Segs {
     let mut rev: List[List[u8]] = List.new()
     let mut b = at.copy()
     while b > 0 && text[b - 1] == 46 {
@@ -901,7 +901,7 @@ fn segments_before(text: List[u8], at: usize) -> Segs {
 }
 
 /// Whether the text before offset `k` is `import` at the start of a line (after indentation).
-fn import_kw_before(text: List[u8], k: usize) -> bool {
+private fn import_kw_before(text: List[u8], k: usize) -> bool {
     if !word_before(text, k, "import") { return false }
     let mut j = k - 6
     while j > 0 && (text[j - 1] == 32 || text[j - 1] == 9) { j -= 1 }
@@ -909,7 +909,7 @@ fn import_kw_before(text: List[u8], k: usize) -> bool {
 }
 
 /// Whether the word before offset `k` is `w` (a whole word).
-fn word_before(text: List[u8], k: usize, w: str) -> bool {
+private fn word_before(text: List[u8], k: usize, w: str) -> bool {
     let ww = sys.lit(w)
     if k < ww.len() || !bytes.eq(bytes.slice(text, k - ww.len(), k), ww) { return false }
     let j = k - ww.len()
@@ -917,17 +917,17 @@ fn word_before(text: List[u8], k: usize, w: str) -> bool {
 }
 
 /// The package a namespace alias `name` stands for in `text` (`std` for `import std`), or empty.
-fn namespace_of(text: List[u8], name: List[u8]) -> List[u8] {
+private fn namespace_of(text: List[u8], name: List[u8]) -> List[u8] {
     for im in analysis.imports_in(text) {
         if im.form == m.IM_NAMESPACE && bytes.eq(im.alias, name) { return im.path }
     }
     List.new()
 }
 
-fn keywords() -> List[List[u8]] {
+private fn keywords() -> List[List[u8]] {
     let mut out: List[List[u8]] = List.new()
     for w in ["fn", "type", "let", "if", "else", "while", "for", "in", "return", "match", "true", "false", "uses", "test",
-        "assert", "inout", "as", "const", "break", "continue", "import", "trait", "impl", "pub", "comptime", "extern", "export", "unsafe",
+        "assert", "inout", "as", "const", "break", "continue", "import", "trait", "impl", "private", "internal", "comptime", "extern", "export", "unsafe",
         "self", "Self", "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize", "bool", "str", "String", "List", "Map", "Box",
         "Option", "Result", "Some", "None", "Ok", "Err", "print", "panic", "len", "spawn", "Task", "Mutex", "Chan",
         // since docs/compiler.md C8.4 to C8.23: `let mut`, Ref[T] and the prelude's Ordering and traits
@@ -944,7 +944,7 @@ fn keywords() -> List[List[u8]] {
 
 /// Names visible at line `line` of the document: its items, the imported modules' aliases,
 /// and the parameters and locals of the function around the line declared before it.
-fn visible(inout o: List[u8], inout seen: List[List[u8]], r: Res, prefix: List[u8], line: u32) {
+private fn visible(inout o: List[u8], inout seen: List[List[u8]], r: Res, prefix: List[u8], line: u32) {
     // the innermost function (or test) whose full span holds the line
     let mut cur = m.NONE
     for i in 0..r.an.symbols.len() {
@@ -1003,7 +1003,7 @@ fn visible(inout o: List[u8], inout seen: List[List[u8]], r: Res, prefix: List[u
 }
 
 /// The index of core/prelude.ei in the analysis' files, or 0 (none: the lexical stand-in).
-fn prelude_file(r: Res) -> u32 {
+private fn prelude_file(r: Res) -> u32 {
     for i in 1..r.an.files.len() {
         if bytes.ends_with(r.an.files[i], sys.lit("/core/prelude.ei")) { return i as u32 }
     }
@@ -1013,7 +1013,7 @@ fn prelude_file(r: Res) -> u32 {
 /// Members after `recv.`: a module's public items, or the fields and methods of recv's
 /// type (by the declared type of the local, parameter, field or constant named recv), or
 /// the built-in methods of List, String, Map, Option and Result.
-fn members(inout o: List[u8], inout seen: List[List[u8]], r: Res, recv: List[u8], prefix: List[u8], line: u32) {
+private fn members(inout o: List[u8], inout seen: List[List[u8]], r: Res, recv: List[u8], prefix: List[u8], line: u32) {
     // a module alias: from ide.analyze's references to modules, else the lexical
     // fallback's import symbols
     let mut mf: u32 = 0
@@ -1055,7 +1055,7 @@ fn members(inout o: List[u8], inout seen: List[List[u8]], r: Res, recv: List[u8]
     let head = type_head(ty)
     if head.len() == 0 { return }
     // fields and methods whose container is a type with that name, and through the type's own
-    // name its constants (another module's when `pub`)
+    // name its constants (another module's when they are visible)
     let by_type = bytes.eq(ty, recv)
     for x in r.an.symbols {
         if x.kind != m.SK_FIELD && x.kind != m.SK_METHOD && !(by_type && type_const(x)) { continue }
@@ -1095,11 +1095,11 @@ fn members(inout o: List[u8], inout seen: List[List[u8]], r: Res, recv: List[u8]
 
 /// A constant of a type (eider-lang docs/compiler.md, "C8.127"), read as `Type.NAME`: not an item
 /// of its module.
-fn type_const(s: m.Symbol) -> bool { s.kind == m.SK_CONST && s.container != m.NONE }
+private fn type_const(s: m.Symbol) -> bool { s.kind == m.SK_CONST && s.container != m.NONE }
 
 /// The names of the limits the compiler gives a built-in numeric type (`u32.MAX`, `f64.EPSILON`:
 /// eider-lang docs/compiler.md, "C8.127"); none for another name.
-fn num_limits(ty: List[u8]) -> List[List[u8]] {
+private fn num_limits(ty: List[u8]) -> List[List[u8]] {
     let mut out: List[List[u8]] = List.new()
     for n in ["i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize"] {
         if bytes.eq(ty, sys.lit(n)) {
@@ -1115,7 +1115,7 @@ fn num_limits(ty: List[u8]) -> List[List[u8]] {
 }
 
 /// `const MAX: u32`: the limit `name` of `ty` as a declaration (every limit has the type itself).
-fn limit_detail(ty: List[u8], name: List[u8]) -> List[u8] {
+private fn limit_detail(ty: List[u8], name: List[u8]) -> List[u8] {
     let mut d = sys.lit("const ")
     bytes.append(inout d, name)
     bytes.append(inout d, sys.lit(": "))
@@ -1125,7 +1125,7 @@ fn limit_detail(ty: List[u8], name: List[u8]) -> List[u8] {
 
 /// Hover text for a limit of a numeric type, the name at offset `a` of `text` after `u32.`, or
 /// empty.
-fn limit_doc(text: List[u8], a: usize, name: List[u8]) -> List[u8] {
+private fn limit_doc(text: List[u8], a: usize, name: List[u8]) -> List[u8] {
     let none: List[u8] = List.new()
     if a < 2 || text[a - 1] != 46 { return none }
     let mut b = a - 1
@@ -1142,7 +1142,7 @@ fn limit_doc(text: List[u8], a: usize, name: List[u8]) -> List[u8] {
 }
 
 /// The public items of the module in file `mf` that start with `prefix`.
-fn module_items(inout o: List[u8], inout seen: List[List[u8]], r: Res, mf: u32, prefix: List[u8]) {
+private fn module_items(inout o: List[u8], inout seen: List[List[u8]], r: Res, mf: u32, prefix: List[u8]) {
     for x in r.an.symbols {
         if x.span.file != mf || type_const(x) { continue }
         let item = x.kind == m.SK_TYPE || x.kind == m.SK_VARIANT || x.kind == m.SK_FN || x.kind == m.SK_CONST || x.kind == m.SK_TRAIT
@@ -1153,15 +1153,15 @@ fn module_items(inout o: List[u8], inout seen: List[List[u8]], r: Res, mf: u32, 
     }
 }
 
-/// A module item usable from another module: declared `pub` (its detail is its source
-/// form), or a variant of a `pub` type.
-fn public(r: Res, x: m.Symbol) -> bool {
-    let p = sys.lit("pub ")
-    if bytes.starts_with(x.detail, p) { return true }
+/// A module item usable from another module: not declared `private` (its detail is its source form), nor a
+/// variant of a type that is. An `internal` one is offered too: the file may be in the same package.
+private fn public(r: Res, x: m.Symbol) -> bool {
+    let p = sys.lit("private ")
+    if bytes.starts_with(x.detail, p) { return false }
     if x.kind == m.SK_VARIANT && x.container != m.NONE && (x.container as usize) < r.an.symbols.len() {
-        return bytes.starts_with(r.an.symbols[x.container as usize].detail, p)
+        return !bytes.starts_with(r.an.symbols[x.container as usize].detail, p)
     }
-    false
+    true
 }
 
 /// The file an import's module symbol (the lexical stand-in's) refers to: the analysis file
@@ -1169,7 +1169,7 @@ fn public(r: Res, x: m.Symbol) -> bool {
 /// detail, `import "path" [as alias]` or `import a.b.c [as alias]` (docs/compiler.md,
 /// "C8.26"), as `a/b/c`: the file whose path ends with the most of its components (the
 /// package's name is no directory of its own files; `x` and `x.ei` name the same file).
-fn module_file(r: Res, s: m.Symbol) -> u32 {
+private fn module_file(r: Res, s: m.Symbol) -> u32 {
     let d = s.detail
     let mut path: List[u8] = List.new()
     match bytes.find_byte(d, 34, 0) {
@@ -1210,7 +1210,7 @@ fn module_file(r: Res, s: m.Symbol) -> u32 {
 
 /// The declared type text of the nearest declaration or reference named `name` in this
 /// document, at or before `line` and inside the function around it.
-fn type_of_name(r: Res, name: List[u8], line: u32) -> List[u8] {
+private fn type_of_name(r: Res, name: List[u8], line: u32) -> List[u8] {
     let mut best: List[u8] = List.new()
     let mut best_line: u32 = 0
     let mut first: u32 = 0
@@ -1236,7 +1236,7 @@ fn type_of_name(r: Res, name: List[u8], line: u32) -> List[u8] {
 }
 
 /// `List[Point]` -> `List`, `inout Point` -> `Point`, `g.Point` -> `Point`.
-fn type_head(ty: List[u8]) -> List[u8] {
+private fn type_head(ty: List[u8]) -> List[u8] {
     let mut i: usize = 0
     let mut out: List[u8] = List.new()
     while i < ty.len() {
@@ -1257,7 +1257,7 @@ fn type_head(ty: List[u8]) -> List[u8] {
 /// The built-in methods of a type head (check.ei's `builtin_method` and `builtin_static`,
 /// the prelude's Option and Result), then the methods of the language's traits that most
 /// types have, derived (docs/compiler.md, "C8.4"), and `take`/`replace` ("C8.15").
-fn builtin_methods(head: List[u8]) -> List[List[u8]] {
+private fn builtin_methods(head: List[u8]) -> List[List[u8]] {
     let mut out: List[List[u8]] = List.new()
     if bytes.eq(head, sys.lit("List")) {
         // the in-place operations and slice/filled: eider-lang docs/compiler.md, "C8.49"
@@ -1293,7 +1293,7 @@ fn builtin_methods(head: List[u8]) -> List[List[u8]] {
 // ---- diagnostics and code actions
 
 /// The LSP range of a diagnostic at (line, col): the identifier there, else one character.
-fn diag_range(inout o: List[u8], r: Res, file: u32, line: u32, col: u32) {
+private fn diag_range(inout o: List[u8], r: Res, file: u32, line: u32, col: u32) {
     let f = file as usize
     if f >= r.texts.len() || r.texts[f].len() == 0 {
         range_json(inout o, r, m.Span(file, line, col, line, col + 1))
@@ -1317,7 +1317,7 @@ fn diag_range(inout o: List[u8], r: Res, file: u32, line: u32, col: u32) {
     o.push(125)
 }
 
-pub fn diag_json(inout o: List[u8], r: Res, d: m.Diag) {
+fn diag_json(inout o: List[u8], r: Res, d: m.Diag) {
     o.push(123)
     rpc.key(inout o, "range")
     diag_range(inout o, r, d.file, d.line, d.col)
@@ -1339,7 +1339,7 @@ pub fn diag_json(inout o: List[u8], r: Res, d: m.Diag) {
 }
 
 /// The diagnostics of file `file` as a JSON array.
-pub fn diagnostics(r: Res, file: u32) -> List[u8] {
+fn diagnostics(r: Res, file: u32) -> List[u8] {
     let mut o = sys.lit("[")
     for d in r.an.diags {
         if d.file != file { continue }
@@ -1351,7 +1351,7 @@ pub fn diagnostics(r: Res, file: u32) -> List[u8] {
 }
 
 /// The files with diagnostics (as indexes).
-pub fn diag_files(r: Res) -> List[u32] {
+fn diag_files(r: Res) -> List[u32] {
     let mut out: List[u32] = List.new()
     for d in r.an.diags {
         let mut dup = false
@@ -1365,7 +1365,7 @@ pub fn diag_files(r: Res) -> List[u32] {
 
 /// Quick fixes: every diagnostic of the document with a machine-applicable fix whose line
 /// is in [first_line, last_line] (0-based LSP lines).
-pub fn code_actions(r: Res, first_line: u32, last_line: u32) -> List[u8] {
+fn code_actions(r: Res, first_line: u32, last_line: u32) -> List[u8] {
     let mut o = sys.lit("[")
     if r.texts.len() == 0 { return sys.lit("[]") }
     let text = r.texts[0]
@@ -1429,7 +1429,7 @@ pub fn code_actions(r: Res, first_line: u32, last_line: u32) -> List[u8] {
 /// `textDocument/formatting`: `eiderc fmt`'s canonical layout (compiler/fmt.ei) of the buffer
 /// as one edit replacing the whole text, `[]` when it is already formatted and `null` when
 /// the compiler refuses the buffer (it does not lex).
-pub fn formatting(text: List[u8], starts: List[u32]) -> List[u8] {
+fn formatting(text: List[u8], starts: List[u32]) -> List[u8] {
     let formatted = match analysis.format(text) {
         Some(f) => f
         None => { return sys.lit("null") }

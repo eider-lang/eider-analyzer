@@ -46,7 +46,7 @@ fn bits(x: u32) -> u32 {
 }
 
 fn main() uses io {
-    let mut total = 0
+    let mut total = first()
     let mut pairs: Pairs[str, i32] = List.new()
     pairs.push(("a", 1))
     for (k, v) in pairs {
@@ -125,19 +125,19 @@ impl Source for Ones {
     fn pull(self) -> Option[Self.Item] { Some(self.n) }
 }
 
-pub fn pulled[S: Source](s: S) -> Option[S.Item] { s.pull() }
+@[allow(unused_item)] fn pulled[S: Source](s: S) -> Option[S.Item] { s.pull() }
 
 // eider-lang #43: floating point. Literals (a fraction, an exponent, a suffix), IEEE operators,
 // `as` conversions and `{x:.2}` give no diagnostics, and the lexical stand-in reads a float
 // literal as one token.
-pub fn mean(a: f64, b: f64) -> f64 { (a + b) * 0.5 }
+@[allow(unused_item)] fn mean(a: f64, b: f64) -> f64 { (a + b) * 0.5 }
 
-pub fn scaled(x: f32) -> f32 { x * 2.5f32 + 1e-3f32 }
+@[allow(unused_item)] fn scaled(x: f32) -> f32 { x * 2.5f32 + 1e-3f32 }
 
-pub fn trunc(x: f64) -> i32 { (x * 1e3) as i32 }
+@[allow(unused_item)] fn trunc(x: f64) -> i32 { (x * 1e3) as i32 }
 
 // C8.46: capability polymorphism (`uses E`, the capabilities of fn types) and C8.47: `dyn Trait`
-pub fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E { f() }
+@[allow(unused_item)] fn each[uses E](f: fn() uses E, g: fn() uses io + clock) uses E { f() }
 
 trait Shape {
     fn area(self) -> i64
@@ -147,8 +147,8 @@ fn total(shapes: List[dyn Shape], one: dyn Shape) -> i64 { one.area() }
 
 // C8.127: constants of a type, and a numeric type's limits
 impl Ones {
-    pub const FIRST: Ones = comptime Ones(1)
+    const FIRST: Ones = comptime Ones(1)
     const TOP: i32 = i32.MAX
 }
 
-pub fn first() -> i32 { Ones.FIRST.n + Ones.TOP }
+fn first() -> i32 { Ones.FIRST.n + Ones.TOP }

@@ -2,6 +2,6 @@
 import "app/util" as u
 import "std/bytes"
 
-fn helper() -> i32 { u.one() }
+private fn helper() -> i32 { u.one() }
 
-fn same(a: List[u8]) -> bool { bytes.eq(a, a) }
+private fn same(a: List[u8]) -> bool { bytes.eq(a, a) }

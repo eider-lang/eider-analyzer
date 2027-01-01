@@ -1,7 +1,7 @@
 import core.sys
 
 
-fn greet(name: str) -> String {
+private fn greet(name: str) -> String {
   let text = """
       Hello,   {name}
     """

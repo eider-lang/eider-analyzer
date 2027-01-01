@@ -12,10 +12,10 @@ import core.sys
 import std.bytes
 
 /// An LSP position: 0-based line and UTF-16 character.
-pub type Pos = { line: u32, ch: u32 }
+type Pos = { line: u32, ch: u32 }
 
 /// Byte offsets of the start of every line (line 0 starts at 0).
-pub fn line_starts(text: List[u8]) -> List[u32] {
+fn line_starts(text: List[u8]) -> List[u32] {
     let mut out: List[u32] = List.new()
     out.push(0)
     for i in 0..text.len() {
@@ -25,14 +25,14 @@ pub fn line_starts(text: List[u8]) -> List[u32] {
 }
 
 /// The byte offset just past the last byte of 0-based line `l` (before its LF).
-fn line_end(text: List[u8], starts: List[u32], l: usize) -> usize {
+private fn line_end(text: List[u8], starts: List[u32], l: usize) -> usize {
     if l + 1 < starts.len() { return (starts[l + 1] - 1) as usize }
     text.len()
 }
 
 /// UTF-16 units of the scalar whose UTF-8 sequence starts with byte `b` (0 for a
 /// continuation byte).
-pub fn units(b: u8) -> u32 {
+fn units(b: u8) -> u32 {
     if b >= 128 && b < 192 { return 0 }
     if b >= 240 { return 2 }
     1
@@ -40,7 +40,7 @@ pub fn units(b: u8) -> u32 {
 
 /// Eider (line, col), 1-based in scalars, to a byte offset. Past the end of its line means
 /// the end of the line; past the last line means the end of the text.
-pub fn offset_of(text: List[u8], starts: List[u32], line: u32, col: u32) -> usize {
+fn offset_of(text: List[u8], starts: List[u32], line: u32, col: u32) -> usize {
     if line == 0 { return 0 }
     let l = (line - 1) as usize
     if l >= starts.len() { return text.len() }
@@ -59,7 +59,7 @@ pub fn offset_of(text: List[u8], starts: List[u32], line: u32, col: u32) -> usiz
 }
 
 /// A byte offset to an LSP position.
-pub fn pos_of_offset(text: List[u8], starts: List[u32], off: usize) -> Pos {
+fn pos_of_offset(text: List[u8], starts: List[u32], off: usize) -> Pos {
     // binary search for the line
     let mut lo: usize = 0
     let mut hi = starts.len()
@@ -78,7 +78,7 @@ pub fn pos_of_offset(text: List[u8], starts: List[u32], off: usize) -> Pos {
 }
 
 /// Eider (line, col) to an LSP position.
-pub fn to_lsp(text: List[u8], starts: List[u32], line: u32, col: u32) -> Pos {
+fn to_lsp(text: List[u8], starts: List[u32], line: u32, col: u32) -> Pos {
     if line == 0 { return Pos(0, 0) }
     let l = (line - 1) as usize
     if l >= starts.len() {
@@ -102,7 +102,7 @@ pub fn to_lsp(text: List[u8], starts: List[u32], line: u32, col: u32) -> Pos {
 
 /// An LSP position to a byte offset. A character past the end of the line means the end
 /// of the line; one inside a surrogate pair means the start of that scalar.
-pub fn offset_of_pos(text: List[u8], starts: List[u32], p: Pos) -> usize {
+fn offset_of_pos(text: List[u8], starts: List[u32], p: Pos) -> usize {
     let l = p.line as usize
     if l >= starts.len() { return text.len() }
     let end = line_end(text, starts, l)
@@ -120,7 +120,7 @@ pub fn offset_of_pos(text: List[u8], starts: List[u32], p: Pos) -> usize {
 }
 
 /// An LSP position to Eider (line, col): (line, col) packed as line * 2^32 + col.
-pub fn from_lsp(text: List[u8], starts: List[u32], p: Pos) -> u64 {
+fn from_lsp(text: List[u8], starts: List[u32], p: Pos) -> u64 {
     let off = offset_of_pos(text, starts, p)
     let l = p.line as usize
     if l >= starts.len() {
@@ -130,7 +130,7 @@ pub fn from_lsp(text: List[u8], starts: List[u32], p: Pos) -> u64 {
     pack(p.line + 1, col_at(text, starts[l] as usize, off))
 }
 
-fn col_at(text: List[u8], start: usize, off: usize) -> u32 {
+private fn col_at(text: List[u8], start: usize, off: usize) -> u32 {
     let mut c: u32 = 1
     let mut i = start.copy()
     while i < off && i < text.len() {
@@ -141,13 +141,13 @@ fn col_at(text: List[u8], start: usize, off: usize) -> u32 {
     c
 }
 
-pub fn pack(line: u32, col: u32) -> u64 { (line as u64) * 4294967296 + (col as u64) }
-pub fn pk_line(x: u64) -> u32 { (x / 4294967296) as u32 }
-pub fn pk_col(x: u64) -> u32 { (x % 4294967296) as u32 }
+fn pack(line: u32, col: u32) -> u64 { (line as u64) * 4294967296 + (col as u64) }
+fn pk_line(x: u64) -> u32 { (x / 4294967296) as u32 }
+fn pk_col(x: u64) -> u32 { (x % 4294967296) as u32 }
 
 /// Whether Eider position (l, c) is inside [l1:c1, l2:c2) (end exclusive). An empty span
 /// contains its start.
-pub fn contains(l1: u32, c1: u32, l2: u32, c2: u32, l: u32, c: u32) -> bool {
+fn contains(l1: u32, c1: u32, l2: u32, c2: u32, l: u32, c: u32) -> bool {
     let p = pack(l, c)
     let a = pack(l1, c1)
     let b = pack(l2, c2)
@@ -156,7 +156,7 @@ pub fn contains(l1: u32, c1: u32, l2: u32, c2: u32, l: u32, c: u32) -> bool {
 }
 
 /// The UTF-16 length of text[a..b].
-pub fn units_between(text: List[u8], a: usize, b: usize) -> u32 {
+fn units_between(text: List[u8], a: usize, b: usize) -> u32 {
     let mut n: u32 = 0
     let mut i = a.copy()
     while i < b && i < text.len() {
@@ -168,10 +168,10 @@ pub fn units_between(text: List[u8], a: usize, b: usize) -> u32 {
 
 // ---- identifiers at a position
 
-pub fn ident_byte(b: u8) -> bool { bytes.is_ident(b) || b >= 128 }
+fn ident_byte(b: u8) -> bool { bytes.is_ident(b) || b >= 128 }
 
 /// The identifier around byte offset `off` (start, end); start == end when there is none.
-pub fn word_at(text: List[u8], off: usize) -> u64 {
+fn word_at(text: List[u8], off: usize) -> u64 {
     let mut a = off.copy()
     while a > 0 && bytes.is_ident(text[a - 1]) { a -= 1 }
     let mut b = off.copy()
@@ -181,7 +181,7 @@ pub fn word_at(text: List[u8], off: usize) -> u64 {
 
 // ---- file URIs
 
-fn hexval(c: u8) -> i32 {
+private fn hexval(c: u8) -> i32 {
     if c >= 48 && c <= 57 { return (c - 48) as i32 }
     if c >= 97 && c <= 102 { return (c - 87) as i32 }
     if c >= 65 && c <= 70 { return (c - 55) as i32 }
@@ -190,7 +190,7 @@ fn hexval(c: u8) -> i32 {
 
 /// `file:///a/b%20c.ei` -> `/a/b c.ei`. Anything that isn't a file URI (or a `file://host/`
 /// one) is returned undecoded after its scheme, so it never matches a real path.
-pub fn uri_to_path(uri: List[u8]) -> List[u8] {
+fn uri_to_path(uri: List[u8]) -> List[u8] {
     let pre = sys.lit("file://")
     if !bytes.starts_with(uri, pre) { return uri }
     let mut i = pre.len()
@@ -218,14 +218,14 @@ pub fn uri_to_path(uri: List[u8]) -> List[u8] {
     out
 }
 
-fn hex_digit(n: u8) -> u8 {
+private fn hex_digit(n: u8) -> u8 {
     if n < 10 { return 48 + n }
     55 + n
 }
 
 /// `/a/b c.ei` -> `file:///a/b%20c.ei` (everything but unreserved characters and `/`
 /// percent-encoded, as VS Code and Neovim spell them).
-pub fn path_to_uri(path: List[u8]) -> List[u8] {
+fn path_to_uri(path: List[u8]) -> List[u8] {
     let mut out = sys.lit("file://")
     if sys.OS == "windows" && path.len() > 1 && path[1] == 58 { out.push(47) }
     for c in path {
@@ -241,7 +241,7 @@ pub fn path_to_uri(path: List[u8]) -> List[u8] {
 }
 
 /// The directory part of a path (`/a/b/c.ei` -> `/a/b`).
-pub fn dir_of(path: List[u8]) -> List[u8] {
+fn dir_of(path: List[u8]) -> List[u8] {
     match bytes.rfind_byte(path, 47) {
         Some(0) => bytes.slice(path, 0, 1)
         Some(i) => bytes.slice(path, 0, i)

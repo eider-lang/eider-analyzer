@@ -35,7 +35,7 @@ cp -R tests/fixtures/modules "$W"
   n=0
   while ! grep -q '"id":3,' "$T/index.raw" && [ $n -lt 600 ]; do sleep 0.1; n=$((n + 1)); done
   printf '\npub fn added_here() -> i32 { 1 }\n' >> "$W/util.ei"
-  printf 'pub fn added_new() -> i32 { 2 }\n' > "$W/extra.ei"
+  printf 'fn added_new() -> i32 { 2 }\n' > "$W/extra.ei"
   rm "$W/lib/stock.ei"
   cat "$T/index2.in"
 } | "$server" --verbose > "$T/index.raw" 2> "$T/index.err"

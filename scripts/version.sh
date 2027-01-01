@@ -15,7 +15,7 @@ v=$(tr -d ' \n' < VERSION 2>/dev/null)
 echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "version.sh: VERSION must be MAJOR.MINOR.PATCH, not \`$v\`" >&2; exit 1; }
 series=${v%.*}
 # the values each file holds
-of_ei() { sed -n 's/^pub const VERSION: str = "\(.*\)"$/\1/p' lsp_version.ei; }
+of_ei() { sed -n 's/^const VERSION: str = "\(.*\)"$/\1/p' lsp_version.ei; }
 of_toml() { sed -n "s/^$1 = \"\(.*\)\"\$/\1/p" eider.toml | head -1; }
 of_plugin() { sed -n 's/^ *"version": "\(.*\)",*$/\1/p' .claude-plugin/marketplace.json; }
 case "${1:-}" in
@@ -33,7 +33,7 @@ case "${1:-}" in
   sync)
     # POSIX sed and awk only (no sed -i): rewrite <file> <program> runs awk over it
     rewrite() { awk -v v="$v" -v s="$series" "$2" "$1" > "$1.tmp" && mv "$1.tmp" "$1"; }
-    rewrite lsp_version.ei '/^pub const VERSION: str = "/ { print "pub const VERSION: str = \"" v "\""; next } { print }'
+    rewrite lsp_version.ei '/^const VERSION: str = "/ { print "const VERSION: str = \"" v "\""; next } { print }'
     # the first `version =` is [package]'s
     rewrite eider.toml '!d && /^version = "/ { print "version = \"" v "\""; d = 1; next } /^eider = "/ { print "eider = \"" s "\""; next } { print }'
     rewrite .claude-plugin/marketplace.json '/^ *"version": "/ { sub(/"version": "[^"]*"/, "\"version\": \"" v "\"") } { print }'

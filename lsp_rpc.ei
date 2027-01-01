@@ -12,17 +12,17 @@ import std.io
 import json
 
 /// The largest body accepted (larger announcements are treated as malformed headers).
-pub const MAX_BODY: u64 = 268435456
+const MAX_BODY: u64 = 268435456
 
 /// `buf[pos..]` is input not yet consumed.
-pub type Framer = { buf: List[u8], pos: usize }
+type Framer = { buf: List[u8], pos: usize }
 
 /// What `next` found: a body, a dropped header block (with the reason), or nothing yet.
-pub type Frame = | Body(bytes: List[u8]) | Dropped(why: List[u8]) | NeedMore
+type Frame = | Body(bytes: List[u8]) | Dropped(why: List[u8]) | NeedMore
 
-pub fn framer() -> Framer { Framer(List.new(), 0) }
+fn framer() -> Framer { Framer(List.new(), 0) }
 
-pub fn feed(inout f: Framer, chunk: List[u8]) {
+fn feed(inout f: Framer, chunk: List[u8]) {
     // drop what was consumed once it is most of the buffer
     if f.pos > 0 && f.pos * 2 >= f.buf.len() {
         f.buf = bytes.slice(f.buf, f.pos, f.buf.len())
@@ -31,13 +31,13 @@ pub fn feed(inout f: Framer, chunk: List[u8]) {
     for b in chunk { f.buf.push(b) }
 }
 
-fn lower(c: u8) -> u8 {
+private fn lower(c: u8) -> u8 {
     if c >= 65 && c <= 90 { return c + 32 }
     c
 }
 
 /// The value of header `name` (lowercase) in header text `h`, if present.
-fn header(h: List[u8], name: List[u8]) -> Option[List[u8]] {
+private fn header(h: List[u8], name: List[u8]) -> Option[List[u8]] {
     for line in bytes.split(h, 10) {
         let mut l = line.copy()
         if l.len() > 0 && l[l.len() - 1] == 13 { l = bytes.slice(l, 0, l.len() - 1) }
@@ -58,7 +58,7 @@ fn header(h: List[u8], name: List[u8]) -> Option[List[u8]] {
 }
 
 /// The next message in the buffer.
-pub fn next(inout f: Framer) -> Frame {
+fn next(inout f: Framer) -> Frame {
     if f.pos >= f.buf.len() { return NeedMore }
     let sep = blank_line()
     let end = match bytes.find(f.buf, sep, f.pos) {
@@ -98,7 +98,7 @@ pub fn next(inout f: Framer) -> Frame {
 }
 
 /// `b` with control bytes as `?` and at most 200 bytes (for logs).
-pub fn printable(b: List[u8]) -> List[u8] {
+fn printable(b: List[u8]) -> List[u8] {
     let mut out: List[u8] = List.new()
     for i in 0..b.len() {
         if i >= 200 { break }
@@ -111,7 +111,7 @@ pub fn printable(b: List[u8]) -> List[u8] {
 // ---- output
 
 /// CR LF CR LF (Eider string literals have no `\r`).
-fn blank_line() -> List[u8] {
+private fn blank_line() -> List[u8] {
     let mut b: List[u8] = List.new()
     b.push(13)
     b.push(10)
@@ -120,7 +120,7 @@ fn blank_line() -> List[u8] {
     b
 }
 
-pub fn frame(body: List[u8]) -> List[u8] {
+fn frame(body: List[u8]) -> List[u8] {
     let mut out = sys.lit("Content-Length: ")
     bytes.append(inout out, bytes.from_u64(body.len() as u64))
     bytes.append(inout out, blank_line())
@@ -128,10 +128,10 @@ pub fn frame(body: List[u8]) -> List[u8] {
     out
 }
 
-pub fn send(body: List[u8]) uses io { io.out(frame(body)) }
+fn send(body: List[u8]) uses io { io.out(frame(body)) }
 
 /// `{"jsonrpc":"2.0","id":<id>,"result":<result>}` (`id` and `result` are JSON text).
-pub fn result(id: List[u8], res: List[u8]) -> List[u8] {
+fn result(id: List[u8], res: List[u8]) -> List[u8] {
     let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"id\":")
     bytes.append(inout o, id)
     bytes.append(inout o, sys.lit(",\"result\":"))
@@ -140,7 +140,7 @@ pub fn result(id: List[u8], res: List[u8]) -> List[u8] {
     o
 }
 
-pub fn error(id: List[u8], code: i64, msg: List[u8]) -> List[u8] {
+fn error(id: List[u8], code: i64, msg: List[u8]) -> List[u8] {
     let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"id\":")
     bytes.append(inout o, id)
     bytes.append(inout o, sys.lit(",\"error\":{{\"code\":"))
@@ -153,7 +153,7 @@ pub fn error(id: List[u8], code: i64, msg: List[u8]) -> List[u8] {
 
 /// A request of the server's own (`id` is JSON text). The client's response has no
 /// `method`; lsp_server ignores it.
-pub fn request(id: List[u8], method: str, params: List[u8]) -> List[u8] {
+fn request(id: List[u8], method: str, params: List[u8]) -> List[u8] {
     let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"id\":")
     bytes.append(inout o, id)
     bytes.append(inout o, sys.lit(",\"method\":"))
@@ -164,7 +164,7 @@ pub fn request(id: List[u8], method: str, params: List[u8]) -> List[u8] {
     o
 }
 
-pub fn notification(method: str, params: List[u8]) -> List[u8] {
+fn notification(method: str, params: List[u8]) -> List[u8] {
     let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":")
     json.quote_into(inout o, sys.lit(method))
     bytes.append(inout o, sys.lit(",\"params\":"))
@@ -174,22 +174,22 @@ pub fn notification(method: str, params: List[u8]) -> List[u8] {
 }
 
 // JSON-RPC and LSP error codes
-pub const PARSE_ERROR: i64 = -32700
-pub const INVALID_REQUEST: i64 = -32600
-pub const METHOD_NOT_FOUND: i64 = -32601
-pub const INVALID_PARAMS: i64 = -32602
-pub const INTERNAL_ERROR: i64 = -32603
-pub const SERVER_NOT_INITIALIZED: i64 = -32002
-pub const REQUEST_FAILED: i64 = -32803
+const PARSE_ERROR: i64 = -32700
+const INVALID_REQUEST: i64 = -32600
+const METHOD_NOT_FOUND: i64 = -32601
+const INVALID_PARAMS: i64 = -32602
+const INTERNAL_ERROR: i64 = -32603
+const SERVER_NOT_INITIALIZED: i64 = -32002
+const REQUEST_FAILED: i64 = -32803
 
 // ---- small JSON writers
 
-pub fn q(s: List[u8]) -> List[u8] { json.quote(s) }
+fn q(s: List[u8]) -> List[u8] { json.quote(s) }
 
-pub fn num(n: u64) -> List[u8] { bytes.from_u64(n) }
+fn num(n: u64) -> List[u8] { bytes.from_u64(n) }
 
 /// `"key":` appended to `o`, after a comma unless `o` ends with `{` or `[`.
-pub fn key(inout o: List[u8], k: str) {
+fn key(inout o: List[u8], k: str) {
     if o.len() > 0 {
         let c = o[o.len() - 1]
         if c != 123 && c != 91 { o.push(44) }
@@ -198,32 +198,32 @@ pub fn key(inout o: List[u8], k: str) {
     o.push(58)
 }
 
-pub fn kv_str(inout o: List[u8], k: str, v: List[u8]) {
+fn kv_str(inout o: List[u8], k: str, v: List[u8]) {
     key(inout o, k)
     json.quote_into(inout o, v)
 }
 
-pub fn kv_num(inout o: List[u8], k: str, v: u64) {
+fn kv_num(inout o: List[u8], k: str, v: u64) {
     key(inout o, k)
     bytes.append(inout o, bytes.from_u64(v))
 }
 
-pub fn kv_raw(inout o: List[u8], k: str, v: List[u8]) {
+fn kv_raw(inout o: List[u8], k: str, v: List[u8]) {
     key(inout o, k)
     bytes.append(inout o, v)
 }
 
 /// A comma before the next array element unless `o` ends with `[`.
-pub fn sep(inout o: List[u8]) {
+fn sep(inout o: List[u8]) {
     if o.len() > 0 && o[o.len() - 1] != 91 { o.push(44) }
 }
 
 // ---- log (stderr; stdout is the protocol)
 
-pub fn log(msg: List[u8]) uses io {
+fn log(msg: List[u8]) uses io {
     let mut l = sys.lit("eider-lsp: ")
     bytes.append(inout l, msg)
     io.errln(l)
 }
 
-pub fn log_s(msg: str) uses io { log(sys.lit(msg)) }
+fn log_s(msg: str) uses io { log(sys.lit(msg)) }
