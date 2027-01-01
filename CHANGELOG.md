@@ -4,6 +4,11 @@ eider-lsp's versions (eider-analyzer until 0.12.0). It ships with the Eider tool
 toolchain's (eider-lang's `VERSION`), its PATCH its own; before 1.0 a MINOR may break
 compatibility. The release process is eider-lang's `docs/site/tooling/releases.md`.
 
+## 0.14.0
+
+For Eider 0.14: completion offers `private` and `internal`, signatures show them, and the workspace index takes what has no such word for
+public. `pub` is gone, and a quick fix removes it.
+
 ## 0.13.0
 
 For Eider 0.13: the version and the `eider` series move to 0.13 with the toolchain; no source changes.
