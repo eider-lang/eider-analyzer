@@ -14,7 +14,6 @@
 // `.` (`.git`, `.vendor`), files over 2 MiB, anything deeper than 16 directories (a link
 // that loops ends there), and files past the first 20000.
 
-import core.sys
 import std.bytes
 import std.fs
 import std.fd
@@ -48,7 +47,7 @@ fn indexed(kind: u32) -> bool {
 }
 
 private fn skipped(name: List[u8]) -> bool {
-    name.len() == 0 || name[0] == 46 || bytes.eq(name, sys.lit("target")) || bytes.eq(name, sys.lit("node_modules"))
+    name.len() == 0 || name[0] == 46 || bytes.eq(name, "target".bytes()) || bytes.eq(name, "node_modules".bytes())
 }
 
 private fn walk(dir: List[u8], depth: u32, inout out: List[List[u8]]) uses fs {
@@ -62,7 +61,7 @@ private fn walk(dir: List[u8], depth: u32, inout out: List[List[u8]]) uses fs {
         let mut full = dir.copy()
         if full.len() == 0 || full[full.len() - 1] != 47 { full.push(47) }
         bytes.append(inout full, n)
-        if bytes.ends_with(n, sys.lit(".ei")) && n.len() > 3 {
+        if bytes.ends_with(n, ".ei".bytes()) && n.len() > 3 {
             out.push(full)
         } else if depth < MAX_DEPTH && fs.is_dir(full) {
             walk(full, depth + 1, inout out)

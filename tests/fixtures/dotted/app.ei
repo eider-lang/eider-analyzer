@@ -13,10 +13,11 @@ import dotted.{lib.shapes as sh}
 fn wait() -> std.time.Duration { std.time.millis(5) }
 
 fn main() uses io, fs {
-    print(bytes.eq(sys.lit("a"), sys.lit("a")))
-    print(files.exists(sys.lit("x")))
-    print(enc.hex(sys.lit("ab")))
+    print(bytes.eq("a".bytes(), "a".bytes()))
+    print(files.exists("x".bytes()))
+    print(enc.hex("ab".bytes()))
     print(std.strings.repeat("ab", 2))
     print(util.double(2) + sh.area(sh.Square(2)))
     print(wait().ns)
+    print(sys.ARCH.len() > 0)
 }

@@ -25,7 +25,6 @@
 // imports are relative to its directory, and a path that is not written plainly (spaces or
 // comments inside it).
 
-import core.sys
 import std.bytes
 import std.fs
 import json
@@ -35,7 +34,7 @@ import eider_lsp.lsp_features as feat
 import eider_lsp.lsp_edit as edit
 import eider_lsp.lsp_analysis as analysis
 
-private fn lit(s: str) -> List[u8] { sys.lit(s) }
+private fn lit(s: str) -> List[u8] { s.bytes() }
 
 /// In file `path`, the bytes [a, b) become `text`.
 private type Change = { path: List[u8], a: usize, b: usize, text: List[u8] }

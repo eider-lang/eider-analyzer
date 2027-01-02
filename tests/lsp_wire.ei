@@ -12,7 +12,6 @@
 //   !raw <text>                  <text> as is, with \r and \n meaning CR and LF (malformed input)
 //   !body <text>                 <text> framed as is, without ${ROOT} or JSON checks
 
-import core.sys
 import std.bytes
 import std.io
 import std.fs
@@ -47,7 +46,7 @@ fn read_or_die(path: List[u8]) -> List[u8] uses io, fs {
     match fs.read(path) {
         Ok(t) => t
         Err(_) => {
-            let mut m = sys.lit("lsp-wire: cannot read ")
+            let mut m = "lsp-wire: cannot read ".bytes()
             bytes.append(inout m, path)
             io.errln(m)
             env.exit(2)
@@ -58,12 +57,12 @@ fn read_or_die(path: List[u8]) -> List[u8] uses io, fs {
 
 /// `root` as it follows `file://`: a Windows drive has a `/` in front (`/C:/a`).
 fn slashed(root: List[u8]) -> List[u8] {
-    if root.len() > 1 && root[1] == 58 { return bytes.concat(sys.lit("/"), root) }
+    if root.len() > 1 && root[1] == 58 { return bytes.concat("/".bytes(), root) }
     root
 }
 
 fn uri(root: List[u8], p: List[u8]) -> List[u8] {
-    let mut u = sys.lit("file://")
+    let mut u = "file://".bytes()
     bytes.append(inout u, slashed(root))
     u.push(47)
     bytes.append(inout u, p)
@@ -104,23 +103,23 @@ fn frame(root: List[u8]) uses io, fs {
         Ok(t) => t
         Err(_) => List.new()
     }
-    let var_root = sys.lit(r"${ROOT}")
+    let var_root = r"${ROOT}".bytes()
     let mut out: List[u8] = List.new()
     for line in bytes.split(input, 10) {
         let mut l = line.copy()
         if l.len() > 0 && l[l.len() - 1] == 13 { l = bytes.slice(l, 0, l.len() - 1) }
         if l.len() == 0 || l[0] == 35 { continue }
-        if bytes.starts_with(l, sys.lit("!raw ")) {
+        if bytes.starts_with(l, "!raw ".bytes()) {
             bytes.append(inout out, unescape(bytes.slice(l, 5, l.len())))
             continue
         }
-        if bytes.starts_with(l, sys.lit("!body ")) {
+        if bytes.starts_with(l, "!body ".bytes()) {
             bytes.append(inout out, rpc.frame(bytes.slice(l, 6, l.len())))
             continue
         }
-        if bytes.starts_with(l, sys.lit("!open ")) || bytes.starts_with(l, sys.lit("!change ")) {
+        if bytes.starts_with(l, "!open ".bytes()) || bytes.starts_with(l, "!change ".bytes()) {
             let w = words(l)
-            let open = bytes.eq(w[0], sys.lit("!open"))
+            let open = bytes.eq(w[0], "!open".bytes())
             let file = if open { w[1] } else { w[3] }
             let mut src_path = root.copy()
             src_path.push(47)
@@ -128,21 +127,21 @@ fn frame(root: List[u8]) uses io, fs {
             let text = read_or_die(src_path)
             let mut b: List[u8] = List.new()
             if open {
-                b = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\",\"params\":{{\"textDocument\":{{\"uri\":")
+                b = "{{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\",\"params\":{{\"textDocument\":{{\"uri\":".bytes()
                 json.quote_into(inout b, uri(root, w[1]))
-                bytes.append(inout b, sys.lit(",\"languageId\":\"eider\",\"version\":"))
+                bytes.append(inout b, ",\"languageId\":\"eider\",\"version\":".bytes())
                 bytes.append(inout b, w[2])
-                bytes.append(inout b, sys.lit(",\"text\":"))
+                bytes.append(inout b, ",\"text\":".bytes())
                 json.quote_into(inout b, text)
-                bytes.append(inout b, sys.lit(r"}}}"))
+                bytes.append(inout b, r"}}}".bytes())
             } else {
-                b = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didChange\",\"params\":{{\"textDocument\":{{\"uri\":")
+                b = "{{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didChange\",\"params\":{{\"textDocument\":{{\"uri\":".bytes()
                 json.quote_into(inout b, uri(root, w[1]))
-                bytes.append(inout b, sys.lit(",\"version\":"))
+                bytes.append(inout b, ",\"version\":".bytes())
                 bytes.append(inout b, w[2])
-                bytes.append(inout b, sys.lit("}},\"contentChanges\":[{{\"text\":"))
+                bytes.append(inout b, "}},\"contentChanges\":[{{\"text\":".bytes())
                 json.quote_into(inout b, text)
-                bytes.append(inout b, sys.lit(r"}]}}"))
+                bytes.append(inout b, r"}]}}".bytes())
             }
             bytes.append(inout out, rpc.frame(b))
             continue
@@ -164,11 +163,11 @@ fn deframe(root: List[u8]) uses io {
     while going {
         match rpc.next(inout f) {
             rpc.Body(b) => {
-                bytes.append(inout out, subst(b, root, sys.lit(r"${ROOT}")))
+                bytes.append(inout out, subst(b, root, r"${ROOT}".bytes()))
                 out.push(10)
             }
             rpc.Dropped(why) => {
-                bytes.append(inout out, sys.lit("!dropped "))
+                bytes.append(inout out, "!dropped ".bytes())
                 bytes.append(inout out, why)
                 out.push(10)
             }
@@ -176,7 +175,7 @@ fn deframe(root: List[u8]) uses io {
         }
     }
     if f.pos < f.buf.len() {
-        bytes.append(inout out, sys.lit("!trailing bytes"))
+        bytes.append(inout out, "!trailing bytes".bytes())
         out.push(10)
     }
     io.out(out)
@@ -185,8 +184,8 @@ fn deframe(root: List[u8]) uses io {
 fn main() uses io, fs {
     let argv = env.args()
     if argv.len() < 3 {
-        io.errln(sys.lit("usage: lsp-wire frame|deframe <root>"))
+        io.errln("usage: lsp-wire frame|deframe <root>".bytes())
         env.exit(2)
     }
-    if bytes.eq(argv[1], sys.lit("frame")) { frame(argv[2]) } else { deframe(argv[2]) }
+    if bytes.eq(argv[1], "frame".bytes()) { frame(argv[2]) } else { deframe(argv[2]) }
 }

@@ -6,7 +6,6 @@
 // input costs one block, not the session. Output helpers build responses and notifications
 // as text (strings are quoted with json.quote, which keeps the output valid UTF-8).
 
-import core.sys
 import std.bytes
 import std.io
 import json
@@ -67,14 +66,14 @@ fn next(inout f: Framer) -> Frame {
             // a runaway header (no blank line within 64 KiB) is dropped
             if f.buf.len() - f.pos > 65536 {
                 f.pos = f.buf.len()
-                return Dropped(sys.lit("a header block longer than 64 KiB"))
+                return Dropped("a header block longer than 64 KiB".bytes())
             }
             return NeedMore
         }
     }
     let h = bytes.slice(f.buf, f.pos, end)
     let body_at = end + 4
-    let len: Option[u64] = match header(h, sys.lit("content-length")) {
+    let len: Option[u64] = match header(h, "content-length".bytes()) {
         Some(v) => bytes.parse_u64(v)
         None => None
     }
@@ -82,14 +81,14 @@ fn next(inout f: Framer) -> Frame {
         Some(x) => x
         None => {
             f.pos = body_at
-            let mut why = sys.lit("a header block without a valid Content-Length: ")
+            let mut why = "a header block without a valid Content-Length: ".bytes()
             bytes.append(inout why, printable(h))
             return Dropped(why)
         }
     }
     if n > MAX_BODY {
         f.pos = body_at
-        return Dropped(sys.lit("a Content-Length over 256 MiB"))
+        return Dropped("a Content-Length over 256 MiB".bytes())
     }
     if f.buf.len() - body_at < (n as usize) { return NeedMore }
     let body = bytes.slice(f.buf, body_at, body_at + (n as usize))
@@ -121,7 +120,7 @@ private fn blank_line() -> List[u8] {
 }
 
 fn frame(body: List[u8]) -> List[u8] {
-    let mut out = sys.lit("Content-Length: ")
+    let mut out = "Content-Length: ".bytes()
     bytes.append(inout out, bytes.from_u64(body.len() as u64))
     bytes.append(inout out, blank_line())
     bytes.append(inout out, body)
@@ -132,42 +131,42 @@ fn send(body: List[u8]) uses io { io.out(frame(body)) }
 
 /// `{"jsonrpc":"2.0","id":<id>,"result":<result>}` (`id` and `result` are JSON text).
 fn result(id: List[u8], res: List[u8]) -> List[u8] {
-    let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"id\":")
+    let mut o = "{{\"jsonrpc\":\"2.0\",\"id\":".bytes()
     bytes.append(inout o, id)
-    bytes.append(inout o, sys.lit(",\"result\":"))
+    bytes.append(inout o, ",\"result\":".bytes())
     bytes.append(inout o, res)
     o.push(125)
     o
 }
 
 fn error(id: List[u8], code: i64, msg: List[u8]) -> List[u8] {
-    let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"id\":")
+    let mut o = "{{\"jsonrpc\":\"2.0\",\"id\":".bytes()
     bytes.append(inout o, id)
-    bytes.append(inout o, sys.lit(",\"error\":{{\"code\":"))
+    bytes.append(inout o, ",\"error\":{{\"code\":".bytes())
     bytes.append(inout o, bytes.from_i64(code))
-    bytes.append(inout o, sys.lit(",\"message\":"))
+    bytes.append(inout o, ",\"message\":".bytes())
     json.quote_into(inout o, msg)
-    bytes.append(inout o, sys.lit(r"}}"))
+    bytes.append(inout o, r"}}".bytes())
     o
 }
 
 /// A request of the server's own (`id` is JSON text). The client's response has no
 /// `method`; lsp_server ignores it.
 fn request(id: List[u8], method: str, params: List[u8]) -> List[u8] {
-    let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"id\":")
+    let mut o = "{{\"jsonrpc\":\"2.0\",\"id\":".bytes()
     bytes.append(inout o, id)
-    bytes.append(inout o, sys.lit(",\"method\":"))
-    json.quote_into(inout o, sys.lit(method))
-    bytes.append(inout o, sys.lit(",\"params\":"))
+    bytes.append(inout o, ",\"method\":".bytes())
+    json.quote_into(inout o, method.bytes())
+    bytes.append(inout o, ",\"params\":".bytes())
     bytes.append(inout o, params)
     o.push(125)
     o
 }
 
 fn notification(method: str, params: List[u8]) -> List[u8] {
-    let mut o = sys.lit("{{\"jsonrpc\":\"2.0\",\"method\":")
-    json.quote_into(inout o, sys.lit(method))
-    bytes.append(inout o, sys.lit(",\"params\":"))
+    let mut o = "{{\"jsonrpc\":\"2.0\",\"method\":".bytes()
+    json.quote_into(inout o, method.bytes())
+    bytes.append(inout o, ",\"params\":".bytes())
     bytes.append(inout o, params)
     o.push(125)
     o
@@ -194,7 +193,7 @@ fn key(inout o: List[u8], k: str) {
         let c = o[o.len() - 1]
         if c != 123 && c != 91 { o.push(44) }
     }
-    json.quote_into(inout o, sys.lit(k))
+    json.quote_into(inout o, k.bytes())
     o.push(58)
 }
 
@@ -221,9 +220,9 @@ fn sep(inout o: List[u8]) {
 // ---- log (stderr; stdout is the protocol)
 
 fn log(msg: List[u8]) uses io {
-    let mut l = sys.lit("eider-lsp: ")
+    let mut l = "eider-lsp: ".bytes()
     bytes.append(inout l, msg)
     io.errln(l)
 }
 
-fn log_s(msg: str) uses io { log(sys.lit(msg)) }
+fn log_s(msg: str) uses io { log(msg.bytes()) }

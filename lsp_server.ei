@@ -7,7 +7,6 @@
 // a request needs the document's analysis. With `sync` (tests) a document is analysed right
 // after every open, change and save, so output order doesn't depend on timing.
 
-import core.sys
 import std.bytes
 import std.fs
 import std.io
@@ -93,7 +92,7 @@ private fn pos_param(d: json.Doc, params: u32) -> t.Pos {
 
 private fn uri_param(d: json.Doc, params: u32) -> List[u8] { gs(d, g(d, params, "textDocument"), "uri") }
 
-private fn is(a: List[u8], s: str) -> bool { bytes.eq(a, sys.lit(s)) }
+private fn is(a: List[u8], s: str) -> bool { bytes.eq(a, s.bytes()) }
 
 // ---- documents
 
@@ -110,10 +109,10 @@ private fn package_root(s: S, path: List[u8]) -> List[u8] uses fs {
     let mut dir = t.dir_of(path)
     while dir.len() > 0 {
         let mut toml = dir.copy()
-        if !bytes.ends_with(toml, sys.lit("/")) { toml.push(47) }
-        bytes.append(inout toml, sys.lit("eider.toml"))
+        if !bytes.ends_with(toml, "/".bytes()) { toml.push(47) }
+        bytes.append(inout toml, "eider.toml".bytes())
         if fs.exists(toml) { return dir }
-        if bytes.eq(dir, sys.lit("/")) { break }
+        if bytes.eq(dir, "/".bytes()) { break }
         dir = t.dir_of(dir)
     }
     for r in s.roots {
@@ -126,14 +125,14 @@ private fn package_root(s: S, path: List[u8]) -> List[u8] uses fs {
 private fn package_main(root: List[u8]) -> List[u8] uses fs {
     let mut toml = root.copy()
     toml.push(47)
-    bytes.append(inout toml, sys.lit("eider.toml"))
+    bytes.append(inout toml, "eider.toml".bytes())
     let text: List[u8] = match fs.read(toml) {
         Ok(x) => x
         Err(_) => { return List.new() }
     }
     for line in bytes.lines(text) {
         let l = bytes.trim(line)
-        if !bytes.starts_with(l, sys.lit("main")) { continue }
+        if !bytes.starts_with(l, "main".bytes()) { continue }
         let rest = bytes.trim(bytes.slice(l, 4, l.len()))
         if rest.len() < 3 || rest[0] != 61 { continue }
         let v = bytes.trim(bytes.slice(rest, 1, rest.len()))
@@ -159,9 +158,9 @@ private fn open_doc(inout s: S, uri: List[u8], version: i64, text: List[u8]) use
         s.docs.push(doc)
         s.slots.push(Slot(false, empty_res(), List.new()))
         if s.verbose {
-            let mut l = sys.lit("opened ")
+            let mut l = "opened ".bytes()
             bytes.append(inout l, path)
-            bytes.append(inout l, sys.lit(" (package root "))
+            bytes.append(inout l, " (package root ".bytes())
             bytes.append(inout l, root)
             l.push(41)
             rpc.log(l)
@@ -228,11 +227,11 @@ fn analyze_doc(inout s: S, i: u32) uses io, fs, net, clock {
     let published = publish(res, old)
     s.slots[i as usize] = Slot(true, res, published)
     if s.verbose {
-        let mut l = sys.lit("analysed ")
+        let mut l = "analysed ".bytes()
         bytes.append(inout l, doc.path)
-        bytes.append(inout l, sys.lit(" in "))
+        bytes.append(inout l, " in ".bytes())
         bytes.append(inout l, bytes.from_u64(now_ms() - t0))
-        bytes.append(inout l, sys.lit(" ms"))
+        bytes.append(inout l, " ms".bytes())
         rpc.log(l)
     }
 }
@@ -250,13 +249,13 @@ private fn publish(res: feat.Res, old: List[List[u8]]) -> List[List[u8]] uses io
     if !has0 { files.push(0) }
     for f in files {
         let uri = feat.uri_of(res, f)
-        let mut p = sys.lit("{{\"uri\":")
+        let mut p = "{{\"uri\":".bytes()
         json.quote_into(inout p, uri)
         if f == 0 {
-            bytes.append(inout p, sys.lit(",\"version\":"))
+            bytes.append(inout p, ",\"version\":".bytes())
             bytes.append(inout p, bytes.from_i64(res.version))
         }
-        bytes.append(inout p, sys.lit(",\"diagnostics\":"))
+        bytes.append(inout p, ",\"diagnostics\":".bytes())
         bytes.append(inout p, feat.diagnostics(res, f))
         p.push(125)
         rpc.send(rpc.notification("textDocument/publishDiagnostics", p))
@@ -268,9 +267,9 @@ private fn publish(res: feat.Res, old: List[List[u8]]) -> List[List[u8]] uses io
             if bytes.eq(x, u) { still = true }
         }
         if !still {
-            let mut p = sys.lit("{{\"uri\":")
+            let mut p = "{{\"uri\":".bytes()
             json.quote_into(inout p, u)
-            bytes.append(inout p, sys.lit(",\"diagnostics\":[]}}"))
+            bytes.append(inout p, ",\"diagnostics\":[]}}".bytes())
             rpc.send(rpc.notification("textDocument/publishDiagnostics", p))
         }
     }
@@ -306,22 +305,22 @@ fn handle(inout s: S, body: List[u8]) uses io, fs, net, clock {
     let d = match json.parse(body) {
         Ok(x) => x
         Err(e) => {
-            let mut m2 = sys.lit("parse error: ")
+            let mut m2 = "parse error: ".bytes()
             bytes.append(inout m2, json.error_text(e))
             rpc.log(m2)
-            rpc.send(rpc.error(sys.lit("null"), rpc.PARSE_ERROR, m2))
+            rpc.send(rpc.error("null".bytes(), rpc.PARSE_ERROR, m2))
             return
         }
     }
     let root = d.root
     if json.kind(d, root) != json.OBJECT {
         rpc.log_s("invalid request: not an object")
-        rpc.send(rpc.error(sys.lit("null"), rpc.INVALID_REQUEST, sys.lit("a message must be a JSON object")))
+        rpc.send(rpc.error("null".bytes(), rpc.INVALID_REQUEST, "a message must be a JSON object".bytes()))
         return
     }
     let idn = g(d, root, "id")
     let has_id = idn != NONE && (json.kind(d, idn) == json.NUMBER || json.kind(d, idn) == json.STRING)
-    let id = if has_id { json.write(d, idn) } else { sys.lit("null") }
+    let id = if has_id { json.write(d, idn) } else { "null".bytes() }
     let mn = g(d, root, "method")
     if mn == NONE {
         // a response to a request of ours (client/registerCapability) or garbage
@@ -333,7 +332,7 @@ fn handle(inout s: S, body: List[u8]) uses io, fs, net, clock {
         Some(x) => x
         None => {
             rpc.log_s("invalid request: `method` is not a string")
-            if has_id || idn == NONE { rpc.send(rpc.error(id, rpc.INVALID_REQUEST, sys.lit("`method` must be a string"))) }
+            if has_id || idn == NONE { rpc.send(rpc.error(id, rpc.INVALID_REQUEST, "`method` must be a string".bytes())) }
             return
         }
     }
@@ -344,11 +343,11 @@ fn handle(inout s: S, body: List[u8]) uses io, fs, net, clock {
         return
     }
     if !s.initialized && !is(method, "initialize") {
-        if has_id { rpc.send(rpc.error(id, rpc.SERVER_NOT_INITIALIZED, sys.lit("the server is not initialized"))) }
+        if has_id { rpc.send(rpc.error(id, rpc.SERVER_NOT_INITIALIZED, "the server is not initialized".bytes())) }
         return
     }
     if s.shutdown && has_id {
-        rpc.send(rpc.error(id, rpc.INVALID_REQUEST, sys.lit("the server is shutting down")))
+        rpc.send(rpc.error(id, rpc.INVALID_REQUEST, "the server is shutting down".bytes()))
         return
     }
     if !has_id {
@@ -362,9 +361,9 @@ fn handle(inout s: S, body: List[u8]) uses io, fs, net, clock {
         let mut l = method.copy()
         l.push(32)
         bytes.append(inout l, bytes.from_u64(now_ms() - t0))
-        bytes.append(inout l, sys.lit(" ms, "))
+        bytes.append(inout l, " ms, ".bytes())
         bytes.append(inout l, bytes.from_u64(reply.len() as u64))
-        bytes.append(inout l, sys.lit(" bytes"))
+        bytes.append(inout l, " bytes".bytes())
         rpc.log(l)
     }
 }
@@ -373,8 +372,8 @@ private fn notification(inout s: S, method: List[u8], d: json.Doc, params: u32) 
     if is(method, "initialized") {
         // file events keep the workspace index current without walking the directories
         if s.watch {
-            let reg = sys.lit("{{\"registrations\":[{{\"id\":\"eider-watch\",\"method\":\"workspace/didChangeWatchedFiles\",\"registerOptions\":{{\"watchers\":[{{\"globPattern\":\"**/*.ei\"}}]}}}}]}}")
-            rpc.send(rpc.request(sys.lit("\"eider-watch\""), "client/registerCapability", reg))
+            let reg = "{{\"registrations\":[{{\"id\":\"eider-watch\",\"method\":\"workspace/didChangeWatchedFiles\",\"registerOptions\":{{\"watchers\":[{{\"globPattern\":\"**/*.ei\"}}]}}}}]}}".bytes()
+            rpc.send(rpc.request("\"eider-watch\"".bytes(), "client/registerCapability", reg))
         }
         return
     }
@@ -452,9 +451,9 @@ private fn notification(inout s: S, method: List[u8], d: json.Doc, params: u32) 
         let mut all = slot.published.copy()
         all.push(uri)
         for u in all {
-            let mut p = sys.lit("{{\"uri\":")
+            let mut p = "{{\"uri\":".bytes()
             json.quote_into(inout p, u)
-            bytes.append(inout p, sys.lit(",\"diagnostics\":[]}}"))
+            bytes.append(inout p, ",\"diagnostics\":[]}}".bytes())
             rpc.send(rpc.notification("textDocument/publishDiagnostics", p))
         }
         let mut docs: List[Doc] = List.new()
@@ -479,7 +478,7 @@ private fn range_pos(d: json.Doc, rg: u32, k: str) -> t.Pos {
 
 private fn request(inout s: S, method: List[u8], d: json.Doc, params: u32, id: List[u8]) -> List[u8] uses io, fs, net, clock {
     if is(method, "initialize") {
-        if s.initialized { return rpc.error(id, rpc.INVALID_REQUEST, sys.lit("initialize was already called")) }
+        if s.initialized { return rpc.error(id, rpc.INVALID_REQUEST, "initialize was already called".bytes()) }
         s.initialized = true
         roots_from(inout s, d, params)
         let hints = json.as_bool(d, g(d, g(d, params, "initializationOptions"), "capabilityHints"))
@@ -490,7 +489,7 @@ private fn request(inout s: S, method: List[u8], d: json.Doc, params: u32, id: L
     }
     if is(method, "shutdown") {
         s.shutdown = true
-        return rpc.result(id, sys.lit("null"))
+        return rpc.result(id, "null".bytes())
     }
     if is(method, "workspace/symbol") {
         // the analyses of the open documents (analysed first when they are dirty)
@@ -507,15 +506,15 @@ private fn request(inout s: S, method: List[u8], d: json.Doc, params: u32, id: L
     if is(method, "workspace/willRenameFiles") { return rpc.result(id, will_rename(inout s, d, params)) }
     if is(method, "workspace/executeCommand") { return execute(inout s, id, d, params) }
     let uri = uri_param(d, params)
-    let is_doc_request = bytes.starts_with(method, sys.lit("textDocument/")) || is(method, "eider/expand")
+    let is_doc_request = bytes.starts_with(method, "textDocument/".bytes()) || is(method, "eider/expand")
     if !is_doc_request { return rpc.error(id, rpc.METHOD_NOT_FOUND, unknown(method)) }
     let known = is(method, "textDocument/hover") || is(method, "textDocument/definition") || is(method, "textDocument/references") || is(method, "textDocument/documentSymbol") || is(method, "textDocument/foldingRange") || is(method, "textDocument/semanticTokens/full") || is(method, "textDocument/completion") || is(method, "textDocument/codeAction") || is(method, "textDocument/formatting") || is(method, "textDocument/rename") || is(method, "textDocument/prepareRename") || is(method, "textDocument/signatureHelp") || is(method, "textDocument/inlayHint") || is(method, "textDocument/codeLens") || is(method, "eider/expand")
     if !known { return rpc.error(id, rpc.METHOD_NOT_FOUND, unknown(method)) }
-    if uri.len() == 0 { return rpc.error(id, rpc.INVALID_PARAMS, sys.lit("missing params.textDocument.uri")) }
+    if uri.len() == 0 { return rpc.error(id, rpc.INVALID_PARAMS, "missing params.textDocument.uri".bytes()) }
     if is(method, "textDocument/formatting") {
         // only the text of the buffer matters: no analysis
         let i = find_doc(s, uri)
-        if i == NONE { return rpc.result(id, sys.lit("[]")) }
+        if i == NONE { return rpc.result(id, "[]".bytes()) }
         let doc = s.docs[i as usize]
         return rpc.result(id, feat.formatting(doc.text, doc.starts))
     }
@@ -523,10 +522,10 @@ private fn request(inout s: S, method: List[u8], d: json.Doc, params: u32, id: L
         Some(r) => r
         None => {
             // not open: answer emptily rather than reading the disk behind the client's back
-            if is(method, "textDocument/rename") || is(method, "textDocument/prepareRename") { return rpc.error(id, rpc.REQUEST_FAILED, sys.lit("the document is not open")) }
-            let empty = if is(method, "textDocument/hover") || is(method, "textDocument/signatureHelp") || is(method, "textDocument/definition") || is(method, "textDocument/references") { sys.lit("null") } else { sys.lit("[]") }
-            if is(method, "textDocument/semanticTokens/full") { return rpc.result(id, sys.lit("{{\"data\":[]}}")) }
-            if is(method, "textDocument/completion") { return rpc.result(id, sys.lit("{{\"isIncomplete\":false,\"items\":[]}}")) }
+            if is(method, "textDocument/rename") || is(method, "textDocument/prepareRename") { return rpc.error(id, rpc.REQUEST_FAILED, "the document is not open".bytes()) }
+            let empty = if is(method, "textDocument/hover") || is(method, "textDocument/signatureHelp") || is(method, "textDocument/definition") || is(method, "textDocument/references") { "null".bytes() } else { "[]".bytes() }
+            if is(method, "textDocument/semanticTokens/full") { return rpc.result(id, "{{\"data\":[]}}".bytes()) }
+            if is(method, "textDocument/completion") { return rpc.result(id, "{{\"isIncomplete\":false,\"items\":[]}}".bytes()) }
             return rpc.result(id, empty)
         }
     }
@@ -569,8 +568,8 @@ private fn request(inout s: S, method: List[u8], d: json.Doc, params: u32, id: L
 
 private fn has_manifest(dir: List[u8]) -> bool uses fs {
     let mut toml = dir.copy()
-    if !bytes.ends_with(toml, sys.lit("/")) { toml.push(47) }
-    bytes.append(inout toml, sys.lit("eider.toml"))
+    if !bytes.ends_with(toml, "/".bytes()) { toml.push(47) }
+    bytes.append(inout toml, "eider.toml".bytes())
     fs.exists(toml)
 }
 
@@ -634,13 +633,13 @@ private fn ensure_index(inout s: S) uses io, fs, clock {
     ix.cost = ix.walked - t0
     s.index = ix
     if s.verbose {
-        let mut l = sys.lit("indexed ")
+        let mut l = "indexed ".bytes()
         bytes.append(inout l, bytes.from_u64(s.index.entries.len() as u64))
-        bytes.append(inout l, sys.lit(" files ("))
+        bytes.append(inout l, " files (".bytes())
         bytes.append(inout l, bytes.from_u64(s.index.scans - before))
-        bytes.append(inout l, sys.lit(" scanned) in "))
+        bytes.append(inout l, " scanned) in ".bytes())
         bytes.append(inout l, bytes.from_u64(s.index.cost))
-        bytes.append(inout l, sys.lit(" ms"))
+        bytes.append(inout l, " ms".bytes())
         rpc.log(l)
     }
 }
@@ -664,7 +663,7 @@ private fn will_rename(inout s: S, d: json.Doc, params: u32) -> List[u8] uses io
         let pk = analysis.package_of(old)
         if pk.dir.len() > 0 && has_manifest(pk.dir) { add_root(inout roots, pk.dir) } else if roots.len() == 0 { add_root(inout roots, t.dir_of(old)) }
     }
-    if olds.len() == 0 { return sys.lit("null") }
+    if olds.len() == 0 { return "null".bytes() }
     let mut paths: List[List[u8]] = List.new()
     let mut texts: List[List[u8]] = List.new()
     for dd in s.docs {
@@ -673,7 +672,7 @@ private fn will_rename(inout s: S, d: json.Doc, params: u32) -> List[u8] uses io
     }
     let r = modules.rename_edits(olds, news, index.files(roots), paths, texts)
     if !r.ok {
-        let mut l = sys.lit("willRenameFiles: no edit: ")
+        let mut l = "willRenameFiles: no edit: ".bytes()
         bytes.append(inout l, r.why)
         rpc.log(l)
     }
@@ -682,7 +681,7 @@ private fn will_rename(inout s: S, d: json.Doc, params: u32) -> List[u8] uses io
 
 /// The toolchain's lldb printers (debug/eider_lldb.py), or empty when it ships none.
 private fn lldb_printers() -> List[u8] uses io, fs {
-    let p = analysis.toolchain_file(sys.lit("debug/eider_lldb.py"))
+    let p = analysis.toolchain_file("debug/eider_lldb.py".bytes())
     if fs.exists(p) { return p }
     List.new()
 }
@@ -694,13 +693,13 @@ private fn lldb_printers() -> List[u8] uses io, fs {
 private fn execute(inout s: S, id: List[u8], d: json.Doc, params: u32) -> List[u8] uses io, fs {
     let command = gs(d, params, "command")
     if !is(command, "eider.debugConfig") {
-        let mut w = sys.lit("unknown command ")
+        let mut w = "unknown command ".bytes()
         bytes.append(inout w, command)
         return rpc.error(id, rpc.INVALID_PARAMS, w)
     }
     let arg = json.at(d, g(d, params, "arguments"), 0).unwrap_or(NONE)
     let uri = gs(d, arg, "uri")
-    if uri.len() == 0 { return rpc.error(id, rpc.INVALID_PARAMS, sys.lit("eider.debugConfig takes one argument, an object with `uri` (and `test`, a test's name)")) }
+    if uri.len() == 0 { return rpc.error(id, rpc.INVALID_PARAMS, "eider.debugConfig takes one argument, an object with `uri` (and `test`, a test's name)".bytes()) }
     let path = t.uri_to_path(uri)
     let tn = g(d, arg, "test")
     let is_test = tn != NONE && json.kind(d, tn) == json.STRING
@@ -724,7 +723,7 @@ private fn rename(inout s: S, id: List[u8], res: feat.Res, d: json.Doc, params: 
     let plan = edit.rename_plan(res, pos_param(d, params), new_name, s.roots)
     if !plan.ok { return rpc.error(id, rpc.REQUEST_FAILED, plan.why) }
     let i = find_doc(s, res.uri)
-    if i == NONE { return rpc.error(id, rpc.REQUEST_FAILED, sys.lit("the document is not open")) }
+    if i == NONE { return rpc.error(id, rpc.REQUEST_FAILED, "the document is not open".bytes()) }
     let entry = s.docs[i as usize].path
     let mut paths: List[List[u8]] = List.new()
     let mut texts: List[List[u8]] = List.new()
@@ -756,13 +755,13 @@ private fn rename(inout s: S, id: List[u8], res: feat.Res, d: json.Doc, params: 
     for x in after.diags {
         if is(x.code, "E0112") { continue }
         if count_code(after.diags, x.code) > count_code(res.an.diags, x.code) {
-            let mut w = sys.lit("renaming to `")
+            let mut w = "renaming to `".bytes()
             bytes.append(inout w, new_name)
-            bytes.append(inout w, sys.lit("` would make the program fail to compile ("))
+            bytes.append(inout w, "` would make the program fail to compile (".bytes())
             bytes.append(inout w, x.code)
-            bytes.append(inout w, sys.lit(": "))
+            bytes.append(inout w, ": ".bytes())
             bytes.append(inout w, x.msg)
-            bytes.append(inout w, sys.lit("): not renamed"))
+            bytes.append(inout w, "): not renamed".bytes())
             return rpc.error(id, rpc.REQUEST_FAILED, w)
         }
     }
@@ -770,7 +769,7 @@ private fn rename(inout s: S, id: List[u8], res: feat.Res, d: json.Doc, params: 
 }
 
 private fn unknown(method: List[u8]) -> List[u8] {
-    let mut m2 = sys.lit("unknown method ")
+    let mut m2 = "unknown method ".bytes()
     bytes.append(inout m2, method)
     m2
 }
@@ -789,34 +788,34 @@ private fn roots_from(inout s: S, d: json.Doc, params: u32) {
 }
 
 private fn capabilities() -> List[u8] {
-    let mut o = sys.lit("{{\"capabilities\":{{")
-    bytes.append(inout o, sys.lit("\"positionEncoding\":\"utf-16\","))
-    bytes.append(inout o, sys.lit("\"textDocumentSync\":{{\"openClose\":true,\"change\":1,\"save\":{{\"includeText\":false}}}},"))
-    bytes.append(inout o, sys.lit("\"hoverProvider\":true,\"definitionProvider\":true,\"referencesProvider\":true,"))
-    bytes.append(inout o, sys.lit("\"documentSymbolProvider\":true,\"documentFormattingProvider\":true,\"foldingRangeProvider\":true,"))
-    bytes.append(inout o, sys.lit("\"codeActionProvider\":{{\"codeActionKinds\":[\"quickfix\"]}},"))
-    bytes.append(inout o, sys.lit("\"renameProvider\":{{\"prepareProvider\":true}},\"workspaceSymbolProvider\":true,"))
-    bytes.append(inout o, sys.lit("\"executeCommandProvider\":{{\"commands\":[\"eider.debugConfig\"]}},"))
+    let mut o = "{{\"capabilities\":{{".bytes()
+    bytes.append(inout o, "\"positionEncoding\":\"utf-16\",".bytes())
+    bytes.append(inout o, "\"textDocumentSync\":{{\"openClose\":true,\"change\":1,\"save\":{{\"includeText\":false}}}},".bytes())
+    bytes.append(inout o, "\"hoverProvider\":true,\"definitionProvider\":true,\"referencesProvider\":true,".bytes())
+    bytes.append(inout o, "\"documentSymbolProvider\":true,\"documentFormattingProvider\":true,\"foldingRangeProvider\":true,".bytes())
+    bytes.append(inout o, "\"codeActionProvider\":{{\"codeActionKinds\":[\"quickfix\"]}},".bytes())
+    bytes.append(inout o, "\"renameProvider\":{{\"prepareProvider\":true}},\"workspaceSymbolProvider\":true,".bytes())
+    bytes.append(inout o, "\"executeCommandProvider\":{{\"commands\":[\"eider.debugConfig\"]}},".bytes())
     // file operations on `.ei` files: the edits of a rename, and events that refresh the index
-    let ei = sys.lit("{{\"filters\":[{{\"scheme\":\"file\",\"pattern\":{{\"glob\":\"**/*.ei\",\"matches\":\"file\"}}}}]}}")
-    bytes.append(inout o, sys.lit("\"workspace\":{{\"fileOperations\":{{"))
+    let ei = "{{\"filters\":[{{\"scheme\":\"file\",\"pattern\":{{\"glob\":\"**/*.ei\",\"matches\":\"file\"}}}}]}}".bytes()
+    bytes.append(inout o, "\"workspace\":{{\"fileOperations\":{{".bytes())
     let mut first = true
     for op in ["willRename", "didCreate", "didRename", "didDelete"] {
         if !first { o.push(44) }
         first = false
-        json.quote_into(inout o, sys.lit(op))
+        json.quote_into(inout o, op.bytes())
         o.push(58)
         bytes.append(inout o, ei)
     }
-    bytes.append(inout o, sys.lit("}}}},"))
-    bytes.append(inout o, sys.lit("\"signatureHelpProvider\":{{\"triggerCharacters\":[\"(\",\",\"]}},"))
-    bytes.append(inout o, sys.lit("\"inlayHintProvider\":true,\"codeLensProvider\":{{\"resolveProvider\":false}},"))
-    bytes.append(inout o, sys.lit("\"completionProvider\":{{\"triggerCharacters\":[\".\"]}},"))
-    bytes.append(inout o, sys.lit("\"semanticTokensProvider\":{{\"legend\":"))
+    bytes.append(inout o, "}}}},".bytes())
+    bytes.append(inout o, "\"signatureHelpProvider\":{{\"triggerCharacters\":[\"(\",\",\"]}},".bytes())
+    bytes.append(inout o, "\"inlayHintProvider\":true,\"codeLensProvider\":{{\"resolveProvider\":false}},".bytes())
+    bytes.append(inout o, "\"completionProvider\":{{\"triggerCharacters\":[\".\"]}},".bytes())
+    bytes.append(inout o, "\"semanticTokensProvider\":{{\"legend\":".bytes())
     bytes.append(inout o, feat.legend())
-    bytes.append(inout o, sys.lit(",\"full\":true}}"))
-    bytes.append(inout o, sys.lit("}},\"serverInfo\":{{\"name\":\"eider-lsp\",\"version\":\""))
-    bytes.append(inout o, sys.lit(ver.VERSION))
-    bytes.append(inout o, sys.lit("\"}}}}"))
+    bytes.append(inout o, ",\"full\":true}}".bytes())
+    bytes.append(inout o, "}},\"serverInfo\":{{\"name\":\"eider-lsp\",\"version\":\"".bytes())
+    bytes.append(inout o, ver.VERSION.bytes())
+    bytes.append(inout o, "\"}}}}".bytes())
     o
 }

@@ -2,7 +2,6 @@
 // it was computed from. Every function returns the JSON text of a `result`; none of them
 // can fail: a position nothing is at gives `null` or an empty list.
 
-import core.sys
 import std.bytes
 import json
 import eider_lsp.lsp_model as m
@@ -21,9 +20,9 @@ fn uri_of(r: Res, file: u32) -> List[u8] {
 }
 
 fn pos_json(inout o: List[u8], p: t.Pos) {
-    bytes.append(inout o, sys.lit("{{\"line\":"))
+    bytes.append(inout o, "{{\"line\":".bytes())
     bytes.append(inout o, rpc.num(p.line as u64))
-    bytes.append(inout o, sys.lit(",\"character\":"))
+    bytes.append(inout o, ",\"character\":".bytes())
     bytes.append(inout o, rpc.num(p.ch as u64))
     o.push(125)
 }
@@ -39,17 +38,17 @@ fn lsp_pos(r: Res, file: u32, line: u32, col: u32) -> t.Pos {
 }
 
 fn range_json(inout o: List[u8], r: Res, s: m.Span) {
-    bytes.append(inout o, sys.lit("{{\"start\":"))
+    bytes.append(inout o, "{{\"start\":".bytes())
     pos_json(inout o, lsp_pos(r, s.file, s.line, s.col))
-    bytes.append(inout o, sys.lit(",\"end\":"))
+    bytes.append(inout o, ",\"end\":".bytes())
     pos_json(inout o, lsp_pos(r, s.file, s.end_line, s.end_col))
     o.push(125)
 }
 
 private fn location_json(inout o: List[u8], r: Res, s: m.Span) {
-    bytes.append(inout o, sys.lit("{{\"uri\":"))
+    bytes.append(inout o, "{{\"uri\":".bytes())
     json.quote_into(inout o, uri_of(r, s.file))
-    bytes.append(inout o, sys.lit(",\"range\":"))
+    bytes.append(inout o, ",\"range\":".bytes())
     range_json(inout o, r, s)
     o.push(125)
 }
@@ -91,7 +90,7 @@ fn hit_at(r: Res, p: t.Pos) -> Hit {
 
 fn definition(r: Res, p: t.Pos) -> List[u8] {
     let h = hit_at(r, p)
-    if !h.found { return sys.lit("null") }
+    if !h.found { return "null".bytes() }
     let s = r.an.symbols[h.sym as usize]
     let mut o: List[u8] = List.new()
     if s.kind == m.SK_MODULE && s.span.file == 0 && !whole_module(s) {
@@ -111,7 +110,7 @@ fn definition(r: Res, p: t.Pos) -> List[u8] {
 /// calls resolve to), or, for a type, the ones for that type (`Point.enc`). The text is what
 /// `eiderc expand` prints (compiler/ide.ei's `Expansion`).
 fn expansions(r: Res, p: t.Pos) -> List[u8] {
-    let mut o = sys.lit("[")
+    let mut o = "[".bytes()
     let h = hit_at(r, p)
     if h.found {
         let s = r.an.symbols[h.sym as usize]
@@ -133,8 +132,8 @@ fn expansions(r: Res, p: t.Pos) -> List[u8] {
 
 fn references(r: Res, p: t.Pos, include_decl: bool) -> List[u8] {
     let h = hit_at(r, p)
-    if !h.found { return sys.lit("null") }
-    let mut o = sys.lit("[")
+    if !h.found { return "null".bytes() }
+    let mut o = "[".bytes()
     if include_decl {
         location_json(inout o, r, r.an.symbols[h.sym as usize].span)
     }
@@ -201,7 +200,7 @@ fn hover(r: Res, p: t.Pos) -> List[u8] uses fs {
             }
         }
     }
-    if !h.found && ty.len() == 0 && builtin.len() == 0 { return sys.lit("null") }
+    if !h.found && ty.len() == 0 && builtin.len() == 0 { return "null".bytes() }
     let mut md: List[u8] = List.new()
     let mut span = ty_span.copy()
     if builtin.len() > 0 {
@@ -209,50 +208,50 @@ fn hover(r: Res, p: t.Pos) -> List[u8] uses fs {
     } else if h.found {
         let s = r.an.symbols[h.sym as usize]
         span = h.span
-        md = sys.lit("```eider\n")
+        md = "```eider\n".bytes()
         let mut d = s.detail.copy()
         if d.len() == 0 { d = s.name }
         // a module (ide.ei's detail is its file's path): its dotted name, `module std.bytes`
         if whole_module(s) && (s.span.file as usize) < r.an.files.len() {
-            d = sys.lit("module ")
+            d = "module ".bytes()
             bytes.append(inout d, analysis.module_label(r.an.files[s.span.file as usize]))
         }
         // ide.ei's detail of a local is its type
-        if s.kind == m.SK_LOCAL && !bytes.starts_with(d, s.name) && !bytes.starts_with(d, sys.lit("let")) && !bytes.starts_with(d, sys.lit("for")) {
+        if s.kind == m.SK_LOCAL && !bytes.starts_with(d, s.name) && !bytes.starts_with(d, "let".bytes()) && !bytes.starts_with(d, "for".bytes()) {
             let mut x = s.name.copy()
-            bytes.append(inout x, sys.lit(": "))
+            bytes.append(inout x, ": ".bytes())
             bytes.append(inout x, d)
             d = x
         }
         bytes.append(inout md, d)
-        bytes.append(inout md, sys.lit("\n```"))
-        let mut what = sys.lit(m.kind_name(s.kind))
+        bytes.append(inout md, "\n```".bytes())
+        let mut what = m.kind_name(s.kind).bytes()
         if s.container != m.NONE && (s.container as usize) < r.an.symbols.len() {
-            bytes.append(inout what, sys.lit(" in `"))
+            bytes.append(inout what, " in `".bytes())
             bytes.append(inout what, r.an.symbols[s.container as usize].name)
             what.push(96)
         }
         if s.span.file != 0 && (s.span.file as usize) < r.an.files.len() {
-            bytes.append(inout what, sys.lit(" (`"))
+            bytes.append(inout what, " (`".bytes())
             bytes.append(inout what, base_name(r.an.files[s.span.file as usize]))
-            bytes.append(inout what, sys.lit("`)"))
+            bytes.append(inout what, "`)".bytes())
         }
-        bytes.append(inout md, sys.lit("\n\n"))
+        bytes.append(inout md, "\n\n".bytes())
         bytes.append(inout md, what)
         let shown = bytes.find(d, ty, 0).is_some()
         if ty.len() > 0 && !shown {
-            bytes.append(inout md, sys.lit("\n\ntype: `"))
+            bytes.append(inout md, "\n\ntype: `".bytes())
             bytes.append(inout md, ty)
             md.push(96)
         }
     } else {
-        md = sys.lit("```eider\n")
+        md = "```eider\n".bytes()
         bytes.append(inout md, ty)
-        bytes.append(inout md, sys.lit("\n```"))
+        bytes.append(inout md, "\n```".bytes())
     }
-    let mut o = sys.lit("{{\"contents\":{{\"kind\":\"markdown\",\"value\":")
+    let mut o = "{{\"contents\":{{\"kind\":\"markdown\",\"value\":".bytes()
     json.quote_into(inout o, md)
-    bytes.append(inout o, sys.lit("}},\"range\":"))
+    bytes.append(inout o, "}},\"range\":".bytes())
     range_json(inout o, r, span)
     o.push(125)
     o
@@ -262,40 +261,40 @@ fn hover(r: Res, p: t.Pos) -> List[u8] uses fs {
 private fn builtin_doc(name: List[u8]) -> List[u8] {
     let mut sig = ""
     let mut what = ""
-    if bytes.eq(name, sys.lit("Ref")) {
+    if bytes.eq(name, "Ref".bytes()) {
         sig = "type Ref[T]"
         what = "built-in type: a shared mutable cell, `Ref.new(v)`; `get`, `set`, `read(|x| ...)`, `update(|inout x| ...)` (docs/compiler.md, \"C8.7\")"
-    } else if bytes.eq(name, sys.lit("List")) {
+    } else if bytes.eq(name, "List".bytes()) {
         sig = "type List[T]"
         what = "built-in type: a growable array (copy-on-write)"
-    } else if bytes.eq(name, sys.lit("Map")) {
+    } else if bytes.eq(name, "Map".bytes()) {
         sig = "type Map[K, V]"
         what = "built-in type: a hash map (`K: Hash + Eq`); `for (k, v) in m`"
-    } else if bytes.eq(name, sys.lit("String")) {
+    } else if bytes.eq(name, "String".bytes()) {
         sig = "type String"
         what = "built-in type: UTF-8 text without NUL"
-    } else if bytes.eq(name, sys.lit("str")) {
+    } else if bytes.eq(name, "str".bytes()) {
         sig = "type str"
         what = "built-in type: a string literal's text"
-    } else if bytes.eq(name, sys.lit("Box")) {
+    } else if bytes.eq(name, "Box".bytes()) {
         sig = "type Box[T]"
         what = "built-in type: a value on the heap; `get`, `set`"
-    } else if bytes.eq(name, sys.lit("Mutex")) {
+    } else if bytes.eq(name, "Mutex".bytes()) {
         sig = "type Mutex[T]"
         what = "built-in type: a value shared between threads; `get`, `set`, `update`"
-    } else if bytes.eq(name, sys.lit("Chan")) {
+    } else if bytes.eq(name, "Chan".bytes()) {
         sig = "type Chan[T]"
         what = "built-in type: a queue between threads; `send`, `recv`, `close`"
-    } else if bytes.eq(name, sys.lit("Task")) {
+    } else if bytes.eq(name, "Task".bytes()) {
         sig = "type Task[T]"
         what = "built-in type: a spawned thread; `join`"
     } else {
         return List.new()
     }
-    let mut md = sys.lit("```eider\n")
-    bytes.append(inout md, sys.lit(sig))
-    bytes.append(inout md, sys.lit("\n```\n\n"))
-    bytes.append(inout md, sys.lit(what))
+    let mut md = "```eider\n".bytes()
+    bytes.append(inout md, sig.bytes())
+    bytes.append(inout md, "\n```\n\n".bytes())
+    bytes.append(inout md, what.bytes())
     md
 }
 
@@ -305,15 +304,15 @@ private fn namespace_doc(r: Res, name: List[u8]) -> List[u8] {
     if r.texts.len() == 0 { return List.new() }
     for im in analysis.imports_in(r.texts[0]) {
         if im.form != m.IM_NAMESPACE || !bytes.eq(im.alias, name) { continue }
-        let mut md = sys.lit("```eider\nimport ")
+        let mut md = "```eider\nimport ".bytes()
         bytes.append(inout md, im.path)
         if !bytes.eq(im.path, name) {
-            bytes.append(inout md, sys.lit(" as "))
+            bytes.append(inout md, " as ".bytes())
             bytes.append(inout md, name)
         }
-        bytes.append(inout md, sys.lit("\n```\n\npackage namespace: `"))
+        bytes.append(inout md, "\n```\n\npackage namespace: `".bytes())
         bytes.append(inout md, name)
-        bytes.append(inout md, sys.lit(".<module>.<item>` names an item of one of its modules, which is loaded by its first use"))
+        bytes.append(inout md, ".<module>.<item>` names an item of one of its modules, which is loaded by its first use".bytes())
         return md
     }
     List.new()
@@ -436,7 +435,7 @@ fn document_symbols(r: Res) -> List[u8] {
             roots.push(i as u32)
         }
     }
-    let mut o = sys.lit("[")
+    let mut o = "[".bytes()
     for x in roots { sym_json(inout o, r, x, first, next, has_variants, 0) }
     o.push(93)
     o
@@ -448,7 +447,7 @@ private fn sym_json(inout o: List[u8], r: Res, i: u32, first: List[u32], next: L
     o.push(123)
     let mut name = s.name.copy()
     if s.kind == m.SK_TEST {
-        name = sys.lit("test ")
+        name = "test ".bytes()
         json.quote_into(inout name, s.name)
     }
     rpc.kv_str(inout o, "name", name)
@@ -463,7 +462,7 @@ private fn sym_json(inout o: List[u8], r: Res, i: u32, first: List[u32], next: L
     range_json(inout o, r, s.span)
     let mut c = first[i as usize].copy()
     if c != m.NONE && depth < 16 {
-        bytes.append(inout o, sys.lit(",\"children\":["))
+        bytes.append(inout o, ",\"children\":[".bytes())
         while c != m.NONE {
             sym_json(inout o, r, c, first, next, variants, depth + 1)
             c = next[c as usize]
@@ -476,7 +475,7 @@ private fn sym_json(inout o: List[u8], r: Res, i: u32, first: List[u32], next: L
 // ---- folding ranges
 
 fn folding(r: Res) -> List[u8] {
-    let mut o = sys.lit("[")
+    let mut o = "[".bytes()
     for s in r.an.symbols {
         let f = s.full
         if f.file != 0 || f.end_line <= f.line || !outline(s.kind) || whole_module(s) { continue }
@@ -516,7 +515,7 @@ private fn folding_imports(inout o: List[u8], a: u32, b: u32) {
     o.push(123)
     rpc.kv_num(inout o, "startLine", (a - 1) as u64)
     rpc.kv_num(inout o, "endLine", (b - 1) as u64)
-    rpc.kv_str(inout o, "kind", sys.lit("imports"))
+    rpc.kv_str(inout o, "kind", "imports".bytes())
     o.push(125)
 }
 
@@ -524,7 +523,7 @@ private fn folding_imports(inout o: List[u8], a: u32, b: u32) {
 
 /// The legend: token types and modifiers, in index order.
 fn legend() -> List[u8] {
-    sys.lit("{{\"tokenTypes\":[\"namespace\",\"type\",\"enumMember\",\"property\",\"function\",\"method\",\"parameter\",\"variable\",\"interface\",\"enum\"],\"tokenModifiers\":[\"declaration\",\"readonly\"]}}")
+    "{{\"tokenTypes\":[\"namespace\",\"type\",\"enumMember\",\"property\",\"function\",\"method\",\"parameter\",\"variable\",\"interface\",\"enum\"],\"tokenModifiers\":[\"declaration\",\"readonly\"]}}".bytes()
 }
 
 /// The token type index for a symbol kind, or NONE (tests aren't highlighted).
@@ -576,7 +575,7 @@ fn sort_u64(xs: List[u64]) -> List[u64] {
 }
 
 fn semantic_tokens(r: Res) -> List[u8] {
-    if r.texts.len() == 0 { return sys.lit("{{\"data\":[]}}") }
+    if r.texts.len() == 0 { return "{{\"data\":[]}}".bytes() }
     // candidates: (span, type, modifiers) packed for sorting by position
     let mut spans: List[m.Span] = List.new()
     let mut kinds: List[u32] = List.new()
@@ -605,7 +604,7 @@ fn semantic_tokens(r: Res) -> List[u8] {
     let sorted = sort_u64(keys)
     let text = r.texts[0]
     let starts = r.starts[0]
-    let mut o = sys.lit("{{\"data\":[")
+    let mut o = "{{\"data\":[".bytes()
     let mut prev_line: u32 = 0
     let mut prev_ch: u32 = 0
     let mut prev_key: u64 = 0
@@ -637,7 +636,7 @@ fn semantic_tokens(r: Res) -> List[u8] {
         prev_key = pos_key
         any = true
     }
-    bytes.append(inout o, sys.lit(r"]}"))
+    bytes.append(inout o, r"]}".bytes())
     o
 }
 
@@ -688,7 +687,7 @@ fn completion(r: Res, path: List[u8], text: List[u8], starts: List[u32], p: t.Po
     let mut a = off.copy()
     while a > 0 && bytes.is_ident(text[a - 1]) { a -= 1 }
     let prefix = bytes.slice(text, a, off)
-    let mut o = sys.lit("{{\"isIncomplete\":false,\"items\":[")
+    let mut o = "{{\"isIncomplete\":false,\"items\":[".bytes()
     let mut seen: List[List[u8]] = List.new()
     let pc = path_context(text, a)
     let an = attr_context(text, a)
@@ -751,7 +750,7 @@ fn completion(r: Res, path: List[u8], text: List[u8], starts: List[u32], p: t.Po
             if bytes.starts_with(k, prefix) && !contains_name(seen, k) { item_json(inout o, k, 14, List.new()) }
         }
     }
-    bytes.append(inout o, sys.lit(r"]}"))
+    bytes.append(inout o, r"]}".bytes())
     o
 }
 
@@ -856,7 +855,7 @@ private fn path_context(text: List[u8], a: usize) -> PathCtx {
         let mut j = k.copy()
         while j > 0 && text[j - 1] != 10 { j -= 1 }
         let line = bytes.trim(bytes.slice(text, j, k))
-        if bytes.starts_with(line, sys.lit("import ")) && bytes.find_byte(line, 123, 0).is_none() { return PathCtx(true, segs, true) }
+        if bytes.starts_with(line, "import ".bytes()) && bytes.find_byte(line, 123, 0).is_none() { return PathCtx(true, segs, true) }
     }
     // in a group: back over members (`x, b.c as d,`) to an unclosed `{` after `import a.`
     while k > 0 {
@@ -910,7 +909,7 @@ private fn import_kw_before(text: List[u8], k: usize) -> bool {
 
 /// Whether the word before offset `k` is `w` (a whole word).
 private fn word_before(text: List[u8], k: usize, w: str) -> bool {
-    let ww = sys.lit(w)
+    let ww = w.bytes()
     if k < ww.len() || !bytes.eq(bytes.slice(text, k - ww.len(), k), ww) { return false }
     let j = k - ww.len()
     j == 0 || !bytes.is_ident(text[j - 1])
@@ -938,7 +937,7 @@ private fn keywords() -> List[List[u8]] {
         // comptime reflection (eider-lang docs/compiler.md, "C8.41", "C8.42")
         "fields", "variants", "has_attr", "is_enum_type",
         // 0.10: reflection over methods ("C8.111"), generators ("C8.112")
-        "methods", "gen", "yield"] { out.push(sys.lit(w)) }
+        "methods", "gen", "yield"] { out.push(w.bytes()) }
     out
 }
 
@@ -974,7 +973,7 @@ private fn visible(inout o: List[u8], inout seen: List[List[u8]], r: Res, prefix
         for im in analysis.imports_in(r.texts[0]) {
             if im.form == m.IM_NAMESPACE && bytes.starts_with(im.alias, prefix) && !contains_name(seen, im.alias) {
                 seen.push(im.alias)
-                let mut d = sys.lit("import ")
+                let mut d = "import ".bytes()
                 bytes.append(inout d, im.path)
                 item_json(inout o, im.alias, 9, d)
             }
@@ -1005,7 +1004,7 @@ private fn visible(inout o: List[u8], inout seen: List[List[u8]], r: Res, prefix
 /// The index of core/prelude.ei in the analysis' files, or 0 (none: the lexical stand-in).
 private fn prelude_file(r: Res) -> u32 {
     for i in 1..r.an.files.len() {
-        if bytes.ends_with(r.an.files[i], sys.lit("/core/prelude.ei")) { return i as u32 }
+        if bytes.ends_with(r.an.files[i], "/core/prelude.ei".bytes()) { return i as u32 }
     }
     0
 }
@@ -1036,7 +1035,7 @@ private fn members(inout o: List[u8], inout seen: List[List[u8]], r: Res, recv: 
         ty = recv
         // `T.default()` (docs/compiler.md, "C8.23"), `E.from(x)` ("C8.21")
         for w in ["default", "from"] {
-            let b = sys.lit(w)
+            let b = w.bytes()
             if bytes.starts_with(b, prefix) && !contains_name(seen, b) {
                 seen.push(b)
                 item_json(inout o, b, 3, List.new())
@@ -1075,9 +1074,9 @@ private fn members(inout o: List[u8], inout seen: List[List[u8]], r: Res, recv: 
             if x.kind != m.SK_METHOD || x.container == m.NONE || (x.container as usize) >= r.an.symbols.len() { continue }
             let c = r.an.symbols[x.container as usize]
             if c.kind != m.SK_TRAIT || !bytes.starts_with(x.name, prefix) || contains_name(seen, x.name) { continue }
-            let mut needle = sys.lit("impl ")
+            let mut needle = "impl ".bytes()
             bytes.append(inout needle, c.name)
-            bytes.append(inout needle, sys.lit(" for "))
+            bytes.append(inout needle, " for ".bytes())
             bytes.append(inout needle, head)
             if bytes.find(r.texts[0], needle, 0).is_some() {
                 seen.push(x.name)
@@ -1102,13 +1101,13 @@ private fn type_const(s: m.Symbol) -> bool { s.kind == m.SK_CONST && s.container
 private fn num_limits(ty: List[u8]) -> List[List[u8]] {
     let mut out: List[List[u8]] = List.new()
     for n in ["i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize"] {
-        if bytes.eq(ty, sys.lit(n)) {
-            for w in ["MIN", "MAX", "BITS"] { out.push(sys.lit(w)) }
+        if bytes.eq(ty, n.bytes()) {
+            for w in ["MIN", "MAX", "BITS"] { out.push(w.bytes()) }
         }
     }
     for n in ["f32", "f64"] {
-        if bytes.eq(ty, sys.lit(n)) {
-            for w in ["MIN", "MAX", "MIN_POSITIVE", "EPSILON", "INFINITY", "NEG_INFINITY", "NAN"] { out.push(sys.lit(w)) }
+        if bytes.eq(ty, n.bytes()) {
+            for w in ["MIN", "MAX", "MIN_POSITIVE", "EPSILON", "INFINITY", "NEG_INFINITY", "NAN"] { out.push(w.bytes()) }
         }
     }
     out
@@ -1116,9 +1115,9 @@ private fn num_limits(ty: List[u8]) -> List[List[u8]] {
 
 /// `const MAX: u32`: the limit `name` of `ty` as a declaration (every limit has the type itself).
 private fn limit_detail(ty: List[u8], name: List[u8]) -> List[u8] {
-    let mut d = sys.lit("const ")
+    let mut d = "const ".bytes()
     bytes.append(inout d, name)
-    bytes.append(inout d, sys.lit(": "))
+    bytes.append(inout d, ": ".bytes())
     bytes.append(inout d, ty)
     d
 }
@@ -1133,9 +1132,9 @@ private fn limit_doc(text: List[u8], a: usize, name: List[u8]) -> List[u8] {
     if b > 0 && text[b - 1] == 46 { return none }
     let ty = bytes.slice(text, b, a - 1)
     if !contains_name(num_limits(ty), name) { return none }
-    let mut md = sys.lit("```eider\n")
+    let mut md = "```eider\n".bytes()
     bytes.append(inout md, limit_detail(ty, name))
-    bytes.append(inout md, sys.lit("\n```\n\nconstant in `"))
+    bytes.append(inout md, "\n```\n\nconstant in `".bytes())
     bytes.append(inout md, ty)
     md.push(96)
     md
@@ -1156,7 +1155,7 @@ private fn module_items(inout o: List[u8], inout seen: List[List[u8]], r: Res, m
 /// A module item usable from another module: not declared `private` (its detail is its source form), nor a
 /// variant of a type that is. An `internal` one is offered too: the file may be in the same package.
 private fn public(r: Res, x: m.Symbol) -> bool {
-    let p = sys.lit("private ")
+    let p = "private ".bytes()
     if bytes.starts_with(x.detail, p) { return false }
     if x.kind == m.SK_VARIANT && x.container != m.NONE && (x.container as usize) < r.an.symbols.len() {
         return !bytes.starts_with(r.an.symbols[x.container as usize].detail, p)
@@ -1180,7 +1179,7 @@ private fn module_file(r: Res, s: m.Symbol) -> u32 {
             }
         }
         None => {
-            let kw = sys.lit("import ")
+            let kw = "import ".bytes()
             if !bytes.starts_with(d, kw) { return 0 }
             let mut b = kw.len()
             while b < d.len() && (bytes.is_ident(d[b]) || d[b] == 46) {
@@ -1191,7 +1190,7 @@ private fn module_file(r: Res, s: m.Symbol) -> u32 {
         }
     }
     if path.len() == 0 { return 0 }
-    if !bytes.ends_with(path, sys.lit(".ei")) { bytes.append(inout path, sys.lit(".ei")) }
+    if !bytes.ends_with(path, ".ei".bytes()) { bytes.append(inout path, ".ei".bytes()) }
     let parts = bytes.split(path, 47)
     let mut best: u32 = 0
     let mut best_n: usize = 0
@@ -1246,7 +1245,7 @@ private fn type_head(ty: List[u8]) -> List[u8] {
             w.push(ty[i])
             i += 1
         }
-        if w.len() == 0 || bytes.eq(w, sys.lit("inout")) { continue }
+        if w.len() == 0 || bytes.eq(w, "inout".bytes()) { continue }
         // a qualified name: the last part
         if i < ty.len() && ty[i] == 46 { continue }
         return w
@@ -1259,34 +1258,34 @@ private fn type_head(ty: List[u8]) -> List[u8] {
 /// types have, derived (docs/compiler.md, "C8.4"), and `take`/`replace` ("C8.15").
 private fn builtin_methods(head: List[u8]) -> List[List[u8]] {
     let mut out: List[List[u8]] = List.new()
-    if bytes.eq(head, sys.lit("List")) {
+    if bytes.eq(head, "List".bytes()) {
         // the in-place operations and slice/filled: eider-lang docs/compiler.md, "C8.49"
-        for w in ["len", "push", "pop", "contains", "is_empty", "clear", "get", "sum", "map", "filter", "for_each", "any", "all", "fold", "new", "insert", "remove", "truncate", "extend", "swap", "remove_range", "slice", "filled"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("String")) {
-        for w in ["len", "is_empty", "push_str", "push_byte", "append", "byte", "slice", "bytes", "from", "from_int", "from_bytes", "new"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("str")) {
-        for w in ["len", "is_empty", "byte", "slice", "bytes"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Map")) {
+        for w in ["len", "push", "pop", "contains", "is_empty", "clear", "get", "sum", "map", "filter", "for_each", "any", "all", "fold", "new", "insert", "remove", "truncate", "extend", "swap", "remove_range", "slice", "filled"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "String".bytes()) {
+        for w in ["len", "is_empty", "push_str", "push_byte", "append", "byte", "slice", "bytes", "from", "from_int", "from_bytes", "new"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "str".bytes()) {
+        for w in ["len", "is_empty", "byte", "slice", "bytes"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Map".bytes()) {
         // `deterministic`: the fixed-seed hasher (docs/decisions.md C805)
-        for w in ["insert", "get", "remove", "contains", "len", "is_empty", "keys", "values", "entries", "new", "deterministic"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Option")) {
-        for w in ["is_some", "is_none", "unwrap", "unwrap_or", "map", "and_then", "ok_or"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Result")) {
-        for w in ["is_ok", "is_err", "unwrap", "unwrap_or", "map", "map_err"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Ref")) {
+        for w in ["insert", "get", "remove", "contains", "len", "is_empty", "keys", "values", "entries", "new", "deterministic"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Option".bytes()) {
+        for w in ["is_some", "is_none", "unwrap", "unwrap_or", "map", "and_then", "ok_or"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Result".bytes()) {
+        for w in ["is_ok", "is_err", "unwrap", "unwrap_or", "map", "map_err"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Ref".bytes()) {
         // docs/compiler.md, "C8.7"
-        for w in ["get", "set", "read", "update", "new"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Box")) {
-        for w in ["get", "set", "new"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Mutex")) {
-        for w in ["get", "set", "update", "new"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Chan")) {
-        for w in ["send", "recv", "close", "new"] { out.push(sys.lit(w)) }
-    } else if bytes.eq(head, sys.lit("Task")) {
+        for w in ["get", "set", "read", "update", "new"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Box".bytes()) {
+        for w in ["get", "set", "new"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Mutex".bytes()) {
+        for w in ["get", "set", "update", "new"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Chan".bytes()) {
+        for w in ["send", "recv", "close", "new"] { out.push(w.bytes()) }
+    } else if bytes.eq(head, "Task".bytes()) {
         // `catch`: Task.catch(f) contains a trap (docs/compiler.md, "C8.51")
-        for w in ["join", "catch"] { out.push(sys.lit(w)) }
+        for w in ["join", "catch"] { out.push(w.bytes()) }
     }
-    for w in ["copy", "eq", "compare", "hash", "show", "to_string", "take", "replace"] { out.push(sys.lit(w)) }
+    for w in ["copy", "eq", "compare", "hash", "show", "to_string", "take", "replace"] { out.push(w.bytes()) }
     out
 }
 
@@ -1310,9 +1309,9 @@ private fn diag_range(inout o: List[u8], r: Res, file: u32, line: u32, col: u32)
         b = a + 1
         while b < text.len() && text[b] >= 128 && text[b] < 192 { b += 1 }
     }
-    bytes.append(inout o, sys.lit("{{\"start\":"))
+    bytes.append(inout o, "{{\"start\":".bytes())
     pos_json(inout o, t.pos_of_offset(text, starts, a))
-    bytes.append(inout o, sys.lit(",\"end\":"))
+    bytes.append(inout o, ",\"end\":".bytes())
     pos_json(inout o, t.pos_of_offset(text, starts, b))
     o.push(125)
 }
@@ -1323,15 +1322,15 @@ fn diag_json(inout o: List[u8], r: Res, d: m.Diag) {
     diag_range(inout o, r, d.file, d.line, d.col)
     rpc.kv_num(inout o, "severity", d.sev as u64)
     // how an editor draws it: 1 faded (nothing uses it), 2 struck through (deprecated)
-    if bytes.starts_with(d.code, sys.lit("unused_")) || bytes.eq(d.code, sys.lit("E0823")) || bytes.eq(d.code, sys.lit("deprecated")) {
+    if bytes.starts_with(d.code, "unused_".bytes()) || bytes.eq(d.code, "E0823".bytes()) || bytes.eq(d.code, "deprecated".bytes()) {
         rpc.key(inout o, "tags")
-        bytes.append(inout o, sys.lit(if bytes.starts_with(d.code, sys.lit("unused_")) { "[1]" } else { "[2]" }))
+        bytes.append(inout o, if bytes.starts_with(d.code, "unused_".bytes()) { "[1]".bytes() } else { "[2]".bytes() })
     }
     rpc.kv_str(inout o, "code", d.code)
-    rpc.kv_str(inout o, "source", sys.lit("eider"))
+    rpc.kv_str(inout o, "source", "eider".bytes())
     let mut msg = d.msg.copy()
     if d.help.len() > 0 {
-        bytes.append(inout msg, sys.lit("\nhelp: "))
+        bytes.append(inout msg, "\nhelp: ".bytes())
         bytes.append(inout msg, d.help)
     }
     rpc.kv_str(inout o, "message", msg)
@@ -1340,7 +1339,7 @@ fn diag_json(inout o: List[u8], r: Res, d: m.Diag) {
 
 /// The diagnostics of file `file` as a JSON array.
 fn diagnostics(r: Res, file: u32) -> List[u8] {
-    let mut o = sys.lit("[")
+    let mut o = "[".bytes()
     for d in r.an.diags {
         if d.file != file { continue }
         rpc.sep(inout o)
@@ -1366,8 +1365,8 @@ fn diag_files(r: Res) -> List[u32] {
 /// Quick fixes: every diagnostic of the document with a machine-applicable fix whose line
 /// is in [first_line, last_line] (0-based LSP lines).
 fn code_actions(r: Res, first_line: u32, last_line: u32) -> List[u8] {
-    let mut o = sys.lit("[")
-    if r.texts.len() == 0 { return sys.lit("[]") }
+    let mut o = "[".bytes()
+    if r.texts.len() == 0 { return "[]".bytes() }
     let text = r.texts[0]
     let starts = r.starts[0]
     for d in r.an.diags {
@@ -1385,39 +1384,39 @@ fn code_actions(r: Res, first_line: u32, last_line: u32) -> List[u8] {
         if f.delete > (text.len() as u64) || b > text.len() { b = text.len() }
         rpc.sep(inout o)
         o.push(123)
-        let mut title = sys.lit("Apply the compiler's fix: ")
+        let mut title = "Apply the compiler's fix: ".bytes()
         if f.insert.len() > 0 && b == a {
-            bytes.append(inout title, sys.lit("insert `"))
+            bytes.append(inout title, "insert `".bytes())
             bytes.append(inout title, bytes.trim(f.insert))
             title.push(96)
         } else if f.insert.len() == 0 {
-            bytes.append(inout title, sys.lit("delete `"))
+            bytes.append(inout title, "delete `".bytes())
             bytes.append(inout title, bytes.slice(text, a, b))
             title.push(96)
         } else {
-            bytes.append(inout title, sys.lit("replace `"))
+            bytes.append(inout title, "replace `".bytes())
             bytes.append(inout title, bytes.slice(text, a, b))
-            bytes.append(inout title, sys.lit("` with `"))
+            bytes.append(inout title, "` with `".bytes())
             bytes.append(inout title, f.insert)
             title.push(96)
         }
         rpc.kv_str(inout o, "title", title)
-        rpc.kv_str(inout o, "kind", sys.lit("quickfix"))
-        rpc.kv_raw(inout o, "isPreferred", sys.lit("true"))
+        rpc.kv_str(inout o, "kind", "quickfix".bytes())
+        rpc.kv_raw(inout o, "isPreferred", "true".bytes())
         rpc.key(inout o, "diagnostics")
         o.push(91)
         diag_json(inout o, r, d)
         o.push(93)
         rpc.key(inout o, "edit")
-        bytes.append(inout o, sys.lit("{{\"changes\":{{"))
+        bytes.append(inout o, "{{\"changes\":{{".bytes())
         json.quote_into(inout o, r.uri)
-        bytes.append(inout o, sys.lit(":[{{\"range\":{{\"start\":"))
+        bytes.append(inout o, ":[{{\"range\":{{\"start\":".bytes())
         pos_json(inout o, t.pos_of_offset(text, starts, a))
-        bytes.append(inout o, sys.lit(",\"end\":"))
+        bytes.append(inout o, ",\"end\":".bytes())
         pos_json(inout o, t.pos_of_offset(text, starts, b))
-        bytes.append(inout o, sys.lit("}},\"newText\":"))
+        bytes.append(inout o, "}},\"newText\":".bytes())
         json.quote_into(inout o, f.insert)
-        bytes.append(inout o, sys.lit(r"}]}}"))
+        bytes.append(inout o, r"}]}}".bytes())
         o.push(125)
     }
     o.push(93)
@@ -1432,13 +1431,13 @@ fn code_actions(r: Res, first_line: u32, last_line: u32) -> List[u8] {
 fn formatting(text: List[u8], starts: List[u32]) -> List[u8] {
     let formatted = match analysis.format(text) {
         Some(f) => f
-        None => { return sys.lit("null") }
+        None => { return "null".bytes() }
     }
-    if bytes.eq(formatted, text) { return sys.lit("[]") }
-    let mut o = sys.lit("[{{\"range\":{{\"start\":{{\"line\":0,\"character\":0}},\"end\":")
+    if bytes.eq(formatted, text) { return "[]".bytes() }
+    let mut o = "[{{\"range\":{{\"start\":{{\"line\":0,\"character\":0}},\"end\":".bytes()
     pos_json(inout o, t.pos_of_offset(text, starts, text.len()))
-    bytes.append(inout o, sys.lit("}},\"newText\":"))
+    bytes.append(inout o, "}},\"newText\":".bytes())
     json.quote_into(inout o, formatted)
-    bytes.append(inout o, sys.lit("}}]"))
+    bytes.append(inout o, "}}]".bytes())
     o
 }

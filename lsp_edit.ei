@@ -8,7 +8,6 @@
 // references, the type of a binding, the capabilities of a call, diagnostics) and the text.
 // Workspace symbols also search the workspace index (lsp_index.ei).
 
-import core.sys
 import std.bytes
 import json
 import eider_lsp.lsp_model as m
@@ -17,9 +16,9 @@ import eider_lsp.lsp_rpc as rpc
 import eider_lsp.lsp_features as feat
 import eider_lsp.lsp_index as index
 
-private fn lit(s: str) -> List[u8] { sys.lit(s) }
+private fn lit(s: str) -> List[u8] { s.bytes() }
 
-private fn is(a: List[u8], s: str) -> bool { bytes.eq(a, sys.lit(s)) }
+private fn is(a: List[u8], s: str) -> bool { bytes.eq(a, s.bytes()) }
 
 // ---- names
 

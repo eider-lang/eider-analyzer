@@ -14,7 +14,6 @@
 // lsp_standin.ei, a lexical scan of the compiler's tokens, so completion, outline and
 // navigation keep working. (That scan was the stand-in used before ide.ei existed.)
 
-import core.sys
 import std.bytes
 import std.fs
 import std.env
@@ -61,7 +60,7 @@ fn analyze(entry: List[u8], overlay_paths: List[List[u8]], overlay_texts: List[L
     }
     let mut lexing = false
     for d in x.diags {
-        if bytes.eq(sys.lit(d.code), sys.lit("E0001")) { lexing = true }
+        if bytes.eq(d.code.bytes(), "E0001".bytes()) { lexing = true }
         let md = diag_of(inout a, d)
         a.diags.push(md)
     }
@@ -69,7 +68,7 @@ fn analyze(entry: List[u8], overlay_paths: List[List[u8]], overlay_texts: List[L
     // lint is an error, the others warnings
     for f in x.lints {
         let mut md = diag_of(inout a, f.d)
-        md.code = sys.lit(f.lint)
+        md.code = f.lint.bytes()
         md.sev = if f.level == lint.DENY { 1 } else { 2 }
         a.diags.push(md)
     }
@@ -95,7 +94,7 @@ private fn alias_details(inout a: m.Analysis, overlay_paths: List[List[u8]], ove
     let mut lines: Map[u32, List[u32]] = Map.new()
     for i in 0..a.symbols.len() {
         let x = a.symbols[i].copy()
-        if x.kind != m.SK_TYPE || bytes.find(x.detail, sys.lit("="), 0).is_some() { continue }
+        if x.kind != m.SK_TYPE || bytes.find(x.detail, "=".bytes(), 0).is_some() { continue }
         if (x.full.file as usize) >= a.files.len() { continue }
         if !texts.contains(x.full.file) {
             let src: List[u8] = match text_of(a.files[x.full.file as usize], overlay_paths, overlay_texts) {
@@ -115,7 +114,7 @@ private fn alias_details(inout a: m.Analysis, overlay_paths: List[List[u8]], ove
         if to <= from || to - from > 120 { continue }
         let decl = flat(bytes.slice(src, from, to))
         // after `=`: an alias unless a record (`{`) or variants (`|`) follow
-        match bytes.find(decl, sys.lit(" = "), 0) {
+        match bytes.find(decl, " = ".bytes(), 0) {
             Some(k) => {
                 if k + 3 < decl.len() && decl[k + 3] != 123 && decl[k + 3] != 124 {
                     let mut y = x.copy()
@@ -153,7 +152,7 @@ private fn item_ends(inout a: m.Analysis, overlay_paths: List[List[u8]], overlay
         let mut l = next - 1
         while l > f.line {
             let t = bytes.trim(lines[(l - 1) as usize])
-            if t.len() > 0 && !bytes.starts_with(t, sys.lit("//")) { break }
+            if t.len() > 0 && !bytes.starts_with(t, "//".bytes()) { break }
             l -= 1
         }
         let text = lines[(l - 1) as usize]
@@ -219,7 +218,7 @@ private fn same_path(normalised: List[u8], raw: List[u8]) -> bool {
 fn prelude_path() -> List[u8] uses io, fs {
     let mut p = resolve.toolchain_root()
     p.push(47)
-    bytes.append(inout p, sys.lit("core/prelude.ei"))
+    bytes.append(inout p, "core/prelude.ei".bytes())
     if fs.exists(p) { return List.new() }
     p
 }
@@ -244,7 +243,7 @@ fn diag_of(inout a: m.Analysis, d: diag.Diag) -> m.Diag {
         Some(f) => Some(m.Fix(f.line, f.col, f.delete, f.insert))
         None => None
     }
-    m.Diag(sys.lit(d.code), file, d.line, d.col, diag.demangle(d.msg), diag.demangle(d.help), fix, 1)
+    m.Diag(d.code.bytes(), file, d.line, d.col, diag.demangle(d.msg), diag.demangle(d.help), fix, 1)
 }
 
 private fn file_id(inout a: m.Analysis, path: List[u8]) -> u32 {
@@ -273,17 +272,17 @@ fn norm(path: List[u8]) -> List[u8] {
     let top: usize = if abs && !slash { 1 } else { 0 }
     let mut parts: List[List[u8]] = List.new()
     for p in bytes.split(path, 47) {
-        if p.len() == 0 || bytes.eq(p, sys.lit(".")) { continue }
-        if bytes.eq(p, sys.lit("..")) && parts.len() > top && !bytes.eq(parts[parts.len() - 1], sys.lit("..")) {
+        if p.len() == 0 || bytes.eq(p, ".".bytes()) { continue }
+        if bytes.eq(p, "..".bytes()) && parts.len() > top && !bytes.eq(parts[parts.len() - 1], "..".bytes()) {
             parts.pop()
             continue
         }
-        if bytes.eq(p, sys.lit("..")) && abs { continue }
+        if bytes.eq(p, "..".bytes()) && abs { continue }
         parts.push(p)
     }
     let mut out: List[u8] = List.new()
     if slash { out.push(47) }
-    bytes.append(inout out, bytes.join(parts, sys.lit("/")))
+    bytes.append(inout out, bytes.join(parts, "/".bytes()))
     out
 }
 
@@ -304,7 +303,7 @@ fn package_of(file: List[u8]) -> Pkg uses fs {
     let none: List[u8] = List.new()
     let mut dir = dir_of(file)
     while dir.len() > 0 {
-        let mf = join(dir, sys.lit("eider.toml"))
+        let mf = join(dir, "eider.toml".bytes())
         if fs.exists(mf) {
             let src: List[u8] = match fs.read(mf) {
                 Ok(t) => t
@@ -321,7 +320,7 @@ fn package_of(file: List[u8]) -> Pkg uses fs {
     Pkg(none, none, none, List.new())
 }
 
-private fn is_toolchain(head: List[u8]) -> bool { bytes.eq(head, sys.lit("std")) || bytes.eq(head, sys.lit("core")) }
+private fn is_toolchain(head: List[u8]) -> bool { bytes.eq(head, "std".bytes()) || bytes.eq(head, "core".bytes()) }
 
 private fn join(a: List[u8], b: List[u8]) -> List[u8] {
     if fs.is_absolute(b) { return b }
@@ -343,7 +342,7 @@ fn package_dir(pk: Pkg, head: List[u8]) -> List[u8] uses io, fs {
         if bytes.eq(d, head) { dep = true }
     }
     if !dep { return none }
-    let src: List[u8] = match fs.read(join(pk.dir, sys.lit("eider.lock"))) {
+    let src: List[u8] = match fs.read(join(pk.dir, "eider.lock".bytes())) {
         Ok(t) => t
         Err(_) => { return none }
     }
@@ -354,24 +353,24 @@ fn package_dir(pk: Pkg, head: List[u8]) -> List[u8] uses io, fs {
     for e in locked {
         if !bytes.eq(e.name, head) { continue }
         if !e.git { return norm(join(pk.dir, e.path)) }
-        let vendored = join(join(pk.dir, sys.lit(".vendor")), head)
+        let vendored = join(join(pk.dir, ".vendor".bytes()), head)
         if fs.is_dir(vendored) { return vendored }
-        return join(join(eider_home(), sys.lit("pkg")), lock.store_leaf(head, e.hash))
+        return join(join(eider_home(), "pkg".bytes()), lock.store_leaf(head, e.hash))
     }
     none
 }
 
 /// $EIDER_HOME, else ~/.eider (where eider-pkg keeps git packages).
 private fn eider_home() -> List[u8] uses io, fs {
-    match env.get(sys.lit("EIDER_HOME")) {
+    match env.get("EIDER_HOME".bytes()) {
         Some(h) => {
             if h.len() > 0 { return absolute(h) }
         }
         None => {}
     }
-    match env.get(sys.lit("HOME")) {
-        Some(h) => join(h, sys.lit(".eider"))
-        None => sys.lit(".eider")
+    match env.get("HOME".bytes()) {
+        Some(h) => join(h, ".eider".bytes())
+        None => ".eider".bytes()
     }
 }
 
@@ -385,18 +384,18 @@ fn dotted_file(pk: Pkg, from: List[u8], path: List[u8]) -> List[u8] uses io, fs 
     let segs = bytes.split(path, 47)
     if segs.len() == 0 || segs[0].len() == 0 { return none }
     let head = segs[0]
-    if pk.name.len() == 0 && !is_toolchain(head) { return norm(join(dir_of(from), bytes.concat(path, sys.lit(".ei")))) }
+    if pk.name.len() == 0 && !is_toolchain(head) { return norm(join(dir_of(from), bytes.concat(path, ".ei".bytes()))) }
     let dir = package_dir(pk, head)
     if dir.len() == 0 { return none }
     if segs.len() > 1 {
         let rest = bytes.slice(path, head.len() + 1, path.len())
-        return norm(join(dir, bytes.concat(rest, sys.lit(".ei"))))
+        return norm(join(dir, bytes.concat(rest, ".ei".bytes())))
     }
     if is_toolchain(head) { return none }
     if bytes.eq(head, pk.name) { return norm(join(dir, pk.entry)) }
-    let dp = package_of(join(dir, sys.lit("x.ei")))
+    let dp = package_of(join(dir, "x.ei".bytes()))
     if dp.name.len() > 0 && bytes.eq(dp.dir, dir) { return norm(join(dir, dp.entry)) }
-    norm(join(dir, bytes.concat(head, sys.lit(".ei"))))
+    norm(join(dir, bytes.concat(head, ".ei".bytes())))
 }
 
 /// A module path's dotted name for a reader: `std.bytes` for the toolchain's std/bytes.ei,
@@ -410,7 +409,7 @@ fn module_label(file: List[u8]) -> List[u8] uses fs {
     if !is_toolchain(pk.name) && bytes.eq(rel, pk.entry) { return pk.name }
     let mut out = pk.name.copy()
     out.push(46)
-    let inner = if bytes.ends_with(rel, sys.lit(".ei")) { bytes.slice(rel, 0, rel.len() - 3) } else { rel }
+    let inner = if bytes.ends_with(rel, ".ei".bytes()) { bytes.slice(rel, 0, rel.len() - 3) } else { rel }
     bytes.append(inout out, standin.dots(inner))
     out
 }
@@ -428,15 +427,15 @@ const MN_PACKAGE: u32 = 2
 fn import_heads(from: List[u8]) -> List[ModName] uses io, fs {
     let pk = package_of(from)
     let mut out: List[ModName] = List.new()
-    out.push(ModName(sys.lit("std"), MN_PACKAGE, sys.lit("package: the standard library (toolchain)")))
-    out.push(ModName(sys.lit("core"), MN_PACKAGE, sys.lit("package: the core library (toolchain)")))
+    out.push(ModName("std".bytes(), MN_PACKAGE, "package: the standard library (toolchain)".bytes()))
+    out.push(ModName("core".bytes(), MN_PACKAGE, "package: the core library (toolchain)".bytes()))
     if pk.name.len() == 0 {
         for x in list_modules(dir_of(from), List.new(), from) { out.push(x) }
         return out
     }
-    if !is_toolchain(pk.name) { out.push(ModName(pk.name, MN_PACKAGE, sys.lit("package: this one"))) }
+    if !is_toolchain(pk.name) { out.push(ModName(pk.name, MN_PACKAGE, "package: this one".bytes())) }
     for d in pk.deps {
-        if !bytes.eq(d, pk.name) { out.push(ModName(d, MN_PACKAGE, sys.lit("package: a dependency"))) }
+        if !bytes.eq(d, pk.name) { out.push(ModName(d, MN_PACKAGE, "package: a dependency".bytes())) }
     }
     out
 }
@@ -471,21 +470,21 @@ private fn list_modules(dir: List[u8], segs: List[List[u8]], from: List[u8]) -> 
         Err(_) => { return out }
     }
     let mut names = intern.new()
-    let mut pre = bytes.join(segs, sys.lit("."))
+    let mut pre = bytes.join(segs, ".".bytes())
     if pre.len() > 0 { pre.push(46) }
     let mut mods: List[List[u8]] = List.new()
     let mut dirs: List[List[u8]] = List.new()
     for e in entries {
         if e.len() == 0 || e[0] == 46 { continue }
         let full = join(dir, e)
-        if bytes.ends_with(e, sys.lit(".ei")) && e.len() > 3 {
+        if bytes.ends_with(e, ".ei".bytes()) && e.len() > 3 {
             let st = bytes.slice(e, 0, e.len() - 3)
             if segment(inout names, st) && !fs.is_dir(full) && !bytes.eq(norm(full), from) { mods.push(st) }
             continue
         }
-        if bytes.eq(e, sys.lit("target")) || bytes.eq(e, sys.lit("deps")) { continue }
+        if bytes.eq(e, "target".bytes()) || bytes.eq(e, "deps".bytes()) { continue }
         if !segment(inout names, e) || !fs.is_dir(full) { continue }
-        if fs.exists(join(full, sys.lit("eider.toml"))) { continue }
+        if fs.exists(join(full, "eider.toml".bytes())) { continue }
         if has_modules(full, 3) { dirs.push(e) }
     }
     for x in mods { out.push(ModName(x, MN_MODULE, bytes.concat(pre, x))) }
@@ -494,7 +493,7 @@ private fn list_modules(dir: List[u8], segs: List[List[u8]], from: List[u8]) -> 
         for y in mods {
             if bytes.eq(x, y) { dup = true }
         }
-        if !dup { out.push(ModName(x, MN_DIR, bytes.concat(bytes.concat(pre, x), sys.lit(".")))) }
+        if !dup { out.push(ModName(x, MN_DIR, bytes.concat(bytes.concat(pre, x), ".".bytes()))) }
     }
     out
 }
@@ -515,7 +514,7 @@ private fn has_modules(dir: List[u8], depth: u32) -> bool uses fs {
         Err(_) => { return false }
     }
     for e in entries {
-        if bytes.ends_with(e, sys.lit(".ei")) { return true }
+        if bytes.ends_with(e, ".ei".bytes()) { return true }
     }
     if depth == 0 { return false }
     for e in entries {
@@ -592,7 +591,7 @@ fn import_file(from: List[u8], imp: m.Import) -> List[u8] uses io, fs {
     if imp.form != m.IM_QUOTED || package_import(imp.path) { return dotted_file(pk, from, imp.path) }
     let mut p = imp.path.copy()
     if !fs.is_absolute(p) { p = join(dir_of(from), p) }
-    if !has_ext(p) { bytes.append(inout p, sys.lit(".ei")) }
+    if !has_ext(p) { bytes.append(inout p, ".ei".bytes()) }
     norm(p)
 }
 
@@ -655,7 +654,7 @@ private fn file_of(id: u32, src: List[u8], lx: lex.Lexed) -> standin.File {
 
 /// A package import (`"json"`, `"std/fs"`): no `.` and not absolute (docs/compiler.md, "C8.3").
 private fn package_import(path: List[u8]) -> bool {
-    !fs.is_absolute(path) && bytes.find(path, sys.lit("."), 0).is_none()
+    !fs.is_absolute(path) && bytes.find(path, ".".bytes(), 0).is_none()
 }
 
 /// Whether the last path component has an extension.
@@ -686,7 +685,7 @@ private fn import_target(pk: Pkg, path: List[u8], d: standin.ImpDecl) -> List[u8
     if d.form != m.IM_QUOTED || package_import(d.path) { return dotted_file(pk, path, d.path) }
     let mut p = d.path.copy()
     if !fs.is_absolute(p) { p = join(dir_of(path), p) }
-    if !has_ext(p) { bytes.append(inout p, sys.lit(".ei")) }
+    if !has_ext(p) { bytes.append(inout p, ".ei".bytes()) }
     norm(p)
 }
 

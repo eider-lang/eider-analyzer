@@ -3,7 +3,7 @@ version = 1
 
 [[package]]
 name = "eiderc"
-version = "0.14.0"
+version = "0.14.2"
 source = "path+target/toolchain/compiler"
 deps = []
 grants = ["io", "fs", "net", "clock"]
@@ -12,6 +12,6 @@ grants = ["io", "fs", "net", "clock"]
 name = "json"
 version = "0.14.0"
 source = "git+https://github.com/eider-lang/eider-json.git#25568d59bfa5279394727529ebd47e02301c615b"
-hash = "sha256-867fbe2f6aceb8888bbf8fc126fd3f6cc5cfeb564098a08a94d85e8ba5c9aa9e"
+hash = "sha256-d04159651aefe4964570cdb5a30b82b673cc4be6e4a069fc882da7c27022c221"
 deps = []
 grants = []

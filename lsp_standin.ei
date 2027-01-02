@@ -25,7 +25,6 @@
 // It never fails: syntax it doesn't recognise is skipped. Only the entry file gets locals and
 // references; imported files contribute their items (one level of imports).
 
-import core.sys
 import std.bytes
 import eider_lsp.lsp_model as m
 
@@ -205,7 +204,7 @@ private fn is_upper(s: St, i: usize) -> bool { is_name(s, i) && !is_lower(s, i) 
 /// The contextual word `mut` before a name (`let mut x`, a pattern's `mut x`; docs/compiler.md,
 /// "C8.6"). `let mut = 1` names a variable `mut`, so a `mut` not followed by a name is one.
 private fn is_mut(s: St, i: usize) -> bool {
-    is_name(s, i) && is_name(s, i + 1) && bytes.eq(s.names[tk(s, i).sym as usize], sys.lit("mut"))
+    is_name(s, i) && is_name(s, i + 1) && bytes.eq(s.names[tk(s, i).sym as usize], "mut".bytes())
 }
 
 private fn name_of(s: St, i: usize) -> List[u8] {
@@ -557,10 +556,10 @@ private fn import_item(inout s: St, i: usize) {
         if d.form == m.IM_QUOTED {
             detail = flat(s, i, d.at)
         } else {
-            detail = sys.lit("import ")
+            detail = "import ".bytes()
             bytes.append(inout detail, dots(d.path))
             if d.at != d.last {
-                bytes.append(inout detail, sys.lit(" as "))
+                bytes.append(inout detail, " as ".bytes())
                 bytes.append(inout detail, name_of(s, d.at))
             }
         }
@@ -672,7 +671,7 @@ private fn parse_import(s: St, i: usize) -> List[ImpDecl] {
     }
     let mut at = last.copy()
     if is_kw(s, last + 1, K_AS) && is_name(s, last + 2) { at = last + 2 }
-    let form = if bytes.eq(prefix, sys.lit("std")) || bytes.eq(prefix, sys.lit("core")) { m.IM_NAMESPACE } else { m.IM_DOTTED }
+    let form = if bytes.eq(prefix, "std".bytes()) || bytes.eq(prefix, "core".bytes()) { m.IM_NAMESPACE } else { m.IM_DOTTED }
     out.push(ImpDecl(form, prefix, tk(s, at).sym, at, last, i, at, m.NONE))
     out
 }
@@ -1082,7 +1081,7 @@ private fn test_item(inout s: St, kw: usize) {
 /// Builtin types and prelude variants that look like constructors.
 private fn is_variant_like(s: St, sym: u32) -> bool {
     let n = s.names[sym as usize]
-    bytes.eq(n, sys.lit("Some")) || bytes.eq(n, sys.lit("None")) || bytes.eq(n, sys.lit("Ok")) || bytes.eq(n, sys.lit("Err"))
+    bytes.eq(n, "Some".bytes()) || bytes.eq(n, "None".bytes()) || bytes.eq(n, "Ok".bytes()) || bytes.eq(n, "Err".bytes())
 }
 
 /// `let`/`let mut` at `i`: a name with an optional annotation, or a pattern.

@@ -19,7 +19,6 @@
 // hints, lenses, quick fixes), lsp_index (the workspace's files and their symbols),
 // lsp_modules (the edits of a file rename).
 
-import core.sys
 import core.version as toolchain
 import std.bytes
 import std.io
@@ -30,7 +29,7 @@ import eider_lsp.lsp_server as server
 import eider_lsp.lsp_analysis as analysis
 import eider_lsp.lsp_version as ver
 
-fn is(a: List[u8], s: str) -> bool { bytes.eq(a, sys.lit(s)) }
+fn is(a: List[u8], s: str) -> bool { bytes.eq(a, s.bytes()) }
 
 /// The reader thread: stdin -> message bodies on `c`; `pending` counts bodies sent but not
 /// yet taken. Malformed input is sent as a NUL byte and the log line (a body can't start
@@ -62,7 +61,7 @@ fn reader(c: Chan[List[u8]], pending: Mutex[i64]) -> i32 uses io {
                         // reported by the main thread, so the log keeps the input's order
                         let mut l: List[u8] = List.new()
                         l.push(0)
-                        bytes.append(inout l, sys.lit("dropped malformed input: "))
+                        bytes.append(inout l, "dropped malformed input: ".bytes())
                         bytes.append(inout l, why)
                         pending.update(|x: i64| -> i64 x + 1)
                         c.send(l)
@@ -79,18 +78,18 @@ fn reader(c: Chan[List[u8]], pending: Mutex[i64]) -> i32 uses io {
 /// `eider-lsp --version`: `eider-lsp <VERSION> (eider <toolchain VERSION>)`, the
 /// toolchain being the one whose compiler it was built with.
 fn version_line() -> List[u8] {
-    let mut l = sys.lit("eider-lsp ")
-    bytes.append(inout l, sys.lit(ver.VERSION))
-    bytes.append(inout l, sys.lit(" (eider "))
-    bytes.append(inout l, sys.lit(toolchain.VERSION))
+    let mut l = "eider-lsp ".bytes()
+    bytes.append(inout l, ver.VERSION.bytes())
+    bytes.append(inout l, " (eider ".bytes())
+    bytes.append(inout l, toolchain.VERSION.bytes())
     l.push(41)
     l
 }
 
 fn usage() -> List[u8] {
-    let mut t = sys.lit("eider-lsp ")
-    bytes.append(inout t, sys.lit(ver.VERSION))
-    bytes.append(inout t, sys.lit(": a language server for Eider (LSP 3.17 over stdio)"))
+    let mut t = "eider-lsp ".bytes()
+    bytes.append(inout t, ver.VERSION.bytes())
+    bytes.append(inout t, ": a language server for Eider (LSP 3.17 over stdio)".bytes())
     t.push(10)
     for l in [
         "",
@@ -107,7 +106,7 @@ fn usage() -> List[u8] {
         "  EIDER_ROOT  the Eider toolchain (the directory holding core/prelude.ei); default:",
         "              the parent of the directory holding this binary",
     ] {
-        bytes.append(inout t, sys.lit(l))
+        bytes.append(inout t, l.bytes())
         t.push(10)
     }
     t
@@ -139,7 +138,7 @@ fn main() uses io, fs, net, clock, threads {
             dump(argv[i + 1], true)
             env.exit(0)
         } else {
-            let mut l = sys.lit("unknown argument ")
+            let mut l = "unknown argument ".bytes()
             bytes.append(inout l, a)
             rpc.log(l)
             io.err(usage())
@@ -149,9 +148,9 @@ fn main() uses io, fs, net, clock, threads {
     }
     let prelude = analysis.prelude_path()
     if prelude.len() > 0 {
-        let mut l = sys.lit("warning: the Eider prelude is missing at ")
+        let mut l = "warning: the Eider prelude is missing at ".bytes()
         bytes.append(inout l, prelude)
-        bytes.append(inout l, sys.lit("; set EIDER_ROOT to the eider-lang checkout (diagnostics will say E0804)"))
+        bytes.append(inout l, "; set EIDER_ROOT to the eider-lang checkout (diagnostics will say E0804)".bytes())
         rpc.log(l)
     }
     let c: Chan[List[u8]] = Chan.new()
@@ -203,12 +202,12 @@ fn dump(path: List[u8], lexical: bool) uses io, fs, net, clock {
     let a = if lexical { analysis.analyze_lexical(analysis.absolute(path)) } else { analysis.analyze(analysis.absolute(path), none, none) }
     let mut o: List[u8] = List.new()
     for f in a.files {
-        bytes.append(inout o, sys.lit("file "))
+        bytes.append(inout o, "file ".bytes())
         bytes.append(inout o, f)
         o.push(10)
     }
     for d in a.diags {
-        bytes.append(inout o, sys.lit("diag "))
+        bytes.append(inout o, "diag ".bytes())
         bytes.append(inout o, d.code)
         o.push(32)
         num(inout o, d.file)
@@ -219,18 +218,18 @@ fn dump(path: List[u8], lexical: bool) uses io, fs, net, clock {
         o.push(32)
         bytes.append(inout o, d.msg)
         if d.help.len() > 0 {
-            bytes.append(inout o, sys.lit(" | help: "))
+            bytes.append(inout o, " | help: ".bytes())
             bytes.append(inout o, d.help)
         }
         match d.fix {
             Some(f) => {
-                bytes.append(inout o, sys.lit(" | fix at "))
+                bytes.append(inout o, " | fix at ".bytes())
                 num(inout o, f.line)
                 o.push(58)
                 num(inout o, f.col)
-                bytes.append(inout o, sys.lit(" delete "))
+                bytes.append(inout o, " delete ".bytes())
                 bytes.append(inout o, bytes.from_u64(f.delete))
-                bytes.append(inout o, sys.lit(" insert "))
+                bytes.append(inout o, " insert ".bytes())
                 bytes.append(inout o, f.insert)
             }
             None => {}
@@ -239,38 +238,38 @@ fn dump(path: List[u8], lexical: bool) uses io, fs, net, clock {
     }
     for k in 0..a.symbols.len() {
         let s = a.symbols[k]
-        bytes.append(inout o, sys.lit("sym "))
+        bytes.append(inout o, "sym ".bytes())
         num(inout o, k as u32)
         o.push(32)
-        bytes.append(inout o, sys.lit(m.kind_name(s.kind)))
+        bytes.append(inout o, m.kind_name(s.kind).bytes())
         o.push(32)
         bytes.append(inout o, s.name)
         o.push(32)
         sp(inout o, s.span)
         o.push(32)
         sp(inout o, s.full)
-        bytes.append(inout o, sys.lit(" in "))
+        bytes.append(inout o, " in ".bytes())
         if s.container == m.NONE { o.push(45) } else { num(inout o, s.container) }
-        bytes.append(inout o, sys.lit(" | "))
+        bytes.append(inout o, " | ".bytes())
         bytes.append(inout o, s.detail)
         o.push(10)
     }
     for r in a.refs {
-        bytes.append(inout o, sys.lit("ref "))
+        bytes.append(inout o, "ref ".bytes())
         sp(inout o, r.span)
-        bytes.append(inout o, sys.lit(" -> "))
+        bytes.append(inout o, " -> ".bytes())
         num(inout o, r.target)
         o.push(10)
     }
     for x in a.types {
-        bytes.append(inout o, sys.lit("type "))
+        bytes.append(inout o, "type ".bytes())
         sp(inout o, x.span)
         o.push(32)
         bytes.append(inout o, x.text)
         o.push(10)
     }
     for x in a.caps {
-        bytes.append(inout o, sys.lit("caps "))
+        bytes.append(inout o, "caps ".bytes())
         sp(inout o, x.span)
         o.push(32)
         bytes.append(inout o, x.text)
